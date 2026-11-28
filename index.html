@@ -173,6 +173,33 @@
     }
     .candidate-card .choose { width: 100%; margin-top: auto; padding-top: 9px; }
     .candidate-card .ability { flex: 1; }
+    .candidate-card .player-card-heading {
+      flex-direction: column;
+      text-align: center;
+    }
+    .player-card-heading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 10px 0;
+    }
+    .player-portrait {
+      display: block;
+      width: 92px;
+      height: 92px;
+      flex: 0 0 92px;
+      border: 2px solid #6c9290;
+      border-radius: 50%;
+      background: #19333a;
+      filter: drop-shadow(0 5px 8px #0007);
+    }
+    .player-portrait.compact {
+      width: 42px;
+      height: 42px;
+      flex-basis: 42px;
+    }
+    .player-identity { min-width: 0; }
+    .player-identity .name { overflow-wrap: anywhere; }
     button {
       border: 0;
       border-radius: 9px;
@@ -196,12 +223,16 @@
     .rank-guide { margin: 8px 0; line-height: 1.8; }
     .team-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
     .squad-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
       padding: 9px 10px;
       border: 1px solid #29414a;
       border-radius: 9px;
       background: #0c1a23;
       font-size: .8rem;
     }
+    .squad-info { min-width: 0; }
     .squad-chip .name { margin: 4px 0 0; font-size: .84rem; }
     .match-summary {
       margin: 12px 0;
@@ -274,6 +305,7 @@
     const INITIAL_POINTS = 140;
     const SCOUT_COST = 10;
     const TARGET_COUNT = 11;
+    const RARITY_DRAW_WEIGHTS = { SS: 1, S: 3, A: 6, B: 10, C: 16, D: 24 };
     const PLAYER_POOL = [
       ["g1", "蒼波 凛", "GK", 92, "瑠璃浜", "鋭い反射で至近距離のシュートを止める"],
       ["g2", "星野 透馬", "GK", 84, "星見ヶ丘", "正確な配球で素早い攻撃の起点になる"],
@@ -300,7 +332,23 @@
       ["f4", "藍野 セイ", "FW", 80, "藍風半島", "味方との連係でゴール前に進入する"],
       ["f5", "夕凪 ハルト", "FW", 75, "夕凪岬", "強いキープで味方の攻め上がりを待つ"],
       ["f6", "春咲 コウ", "FW", 69, "春咲平野", "思い切りのよいシュートでゴールを狙う"],
-      ["f7", "青葉 レン", "FW", 63, "青葉の里", "スピードを生かしてサイドを突破する"]
+      ["f7", "青葉 レン", "FW", 63, "青葉の里", "スピードを生かしてサイドを突破する"],
+      ["g5", "白砂 芽依", "GK", 83, "白砂湖畔", "安定したキャッチングで二次攻撃を許さない"],
+      ["g6", "樹海 央", "GK", 74, "樹海の里", "前に出る判断でピンチの芽を摘み取る"],
+      ["g7", "雨宮 陸", "GK", 62, "雨音高原", "最後までボールを追う粘り強さが持ち味"],
+      ["g8", "灯野 ひより", "GK", 49, "灯台の町", "明るい声かけで守備陣を支える"],
+      ["d9", "黒羽 隼人", "DF", 86, "黒羽渓谷", "鋭い読みと強い対人守備で突破を阻む"],
+      ["d10", "青峰 岳", "DF", 77, "青峰台", "豊富な運動量でサイドを上下動する"],
+      ["d11", "石蕗 誠", "DF", 65, "石蕗の丘", "落ち着いたカバーリングで味方を助ける"],
+      ["d12", "遠野 圭", "DF", 48, "遠野湿原", "基本に忠実な守備でチームに貢献する"],
+      ["m8", "水瀬 結月", "MF", 82, "水鏡の都", "狭い場所でも正確なパスで局面を変える"],
+      ["m9", "榛名 一樹", "MF", 73, "榛名山麓", "献身的な走りで攻守のつなぎ役を担う"],
+      ["m10", "野々宮 叶", "MF", 52, "野々宮平野", "丁寧なボールタッチで流れを落ち着かせる"],
+      ["m11", "千草 凪", "MF", 48, "千草原", "仲間との連係を大切にするムードメーカー"],
+      ["f8", "月影 璃央", "FW", 84, "月影諸島", "鋭い切り返しからゴール前へ迫る"],
+      ["f9", "火野 奏汰", "FW", 76, "火焔の丘", "思い切りのよいミドルシュートが武器"],
+      ["f10", "東雲 晴", "FW", 66, "東雲高原", "裏への飛び出しでチャンスを作る"],
+      ["f11", "泉川 琉生", "FW", 49, "泉川河畔", "献身的なプレスで相手のミスを誘う"]
     ];
     const STAT_LABELS = {
       GK: ["反射", "セーブ", "配球"],
@@ -341,6 +389,58 @@
       };
     });
 
+    function renderPlayerPortrait(player, compact = false) {
+      const seed = Array.from(player.id).reduce((total, character) => total + character.charCodeAt(0), 0);
+      const skinTones = ["#ffd1ad", "#e7b08b", "#c88769", "#f3d0b2"];
+      const hairColors = ["#24313e", "#563b38", "#b64f38", "#e0ad42", "#526d83", "#342c4d"];
+      const eyeColors = ["#58d4cf", "#5d9fed", "#bb7ae2", "#bf9142", "#73c47c"];
+      const jerseyColors = { GK: "#d4a828", DF: "#4b8cb9", MF: "#43ae86", FW: "#d15f68" };
+      const trimColors = { GK: "#fff0a6", DF: "#b7e5ff", MF: "#c5ffe1", FW: "#ffd1d5" };
+      const hairstyles = [
+        ["M29 58 Q20 39 29 23 L22 14 L42 21 L45 7 L61 19 L75 7 L77 21 L99 14 L86 34 Q92 47 83 62 L75 49 Q66 41 58 42 Q47 48 39 41 Z", "M29 46 Q31 18 58 17 Q82 17 89 43 L74 37 L63 47 L52 34 L41 45 Z"],
+        ["M28 59 Q21 39 31 22 Q44 7 67 13 Q91 18 89 43 L82 60 L75 47 Q68 40 58 41 Q43 43 35 59 Z", "M31 40 Q39 15 65 19 Q80 20 89 39 Q75 34 65 30 Q53 41 37 44 Z"],
+        ["M27 59 Q20 34 34 17 Q49 4 71 13 Q91 23 84 57 L78 75 L72 48 Q65 39 57 41 Q45 44 37 60 Z", "M29 39 Q31 13 59 14 Q83 14 88 39 L73 34 L61 43 L51 31 L39 41 Z"],
+        ["M27 56 Q19 34 33 16 Q49 3 72 12 Q94 21 87 57 L86 84 L75 72 L72 48 Q65 39 56 41 Q43 44 36 59 Z", "M29 40 Q34 13 61 15 Q82 15 88 39 L73 33 L62 44 L52 31 L39 42 Z"]
+      ];
+      const [backHair, fringe] = hairstyles[seed % hairstyles.length];
+      const skin = skinTones[seed % skinTones.length];
+      const hair = hairColors[seed % hairColors.length];
+      const eye = eyeColors[seed % eyeColors.length];
+      const jersey = jerseyColors[player.pos];
+      const trim = trimColors[player.pos];
+      const hairAccessory = seed % 4 === 0
+        ? `<path d="M31 36 Q53 20 83 35" fill="none" stroke="${trim}" stroke-width="3" opacity=".9"></path>`
+        : "";
+      return `
+        <svg class="player-portrait${compact ? " compact" : ""}" viewBox="0 0 120 132" role="img" aria-label="${player.name}のアニメ風ポートレート">
+          <circle cx="60" cy="60" r="58" fill="#183039"></circle>
+          <circle cx="60" cy="60" r="51" fill="#23454c"></circle>
+          <path d="M5 99 Q31 81 53 96 M115 34 Q93 17 77 22" fill="none" stroke="${trim}" stroke-width="2" opacity=".42"></path>
+          <path d="M16 132 Q18 102 42 91 L60 99 L78 91 Q102 102 104 132 Z" fill="${jersey}"></path>
+          <path d="M42 95 L51 105 L60 100 L69 105 L78 95" fill="none" stroke="${trim}" stroke-width="4"></path>
+          <path d="M53 109 L60 105 L67 109 L65 118 Q60 122 55 118 Z" fill="${trim}" opacity=".95"></path>
+          <path d="${backHair}" fill="${hair}"></path>
+          <path d="M36 67 Q31 59 34 52 M84 67 Q89 59 86 52" fill="none" stroke="${skin}" stroke-width="8" stroke-linecap="round"></path>
+          <path d="M45 77 L47 95 L73 95 L75 77 Z" fill="${skin}"></path>
+          <path d="M39 39 Q43 28 60 28 Q78 28 82 42 L78 72 Q73 88 60 91 Q47 88 42 72 Z" fill="${skin}"></path>
+          <path d="${fringe}" fill="${hair}"></path>
+          <path d="M35 55 Q43 48 53 55 Q46 64 37 59 Z M67 55 Q77 48 85 55 L83 59 Q74 64 67 55 Z" fill="#f8f6f1"></path>
+          <ellipse cx="45" cy="56" rx="4.3" ry="6" fill="${eye}"></ellipse>
+          <ellipse cx="75" cy="56" rx="4.3" ry="6" fill="${eye}"></ellipse>
+          <ellipse cx="46" cy="57" rx="2" ry="3.3" fill="#1c2933"></ellipse>
+          <ellipse cx="74" cy="57" rx="2" ry="3.3" fill="#1c2933"></ellipse>
+          <circle cx="47" cy="54" r="1.5" fill="#fff"></circle>
+          <circle cx="75" cy="54" r="1.5" fill="#fff"></circle>
+          <path d="M35 51 Q44 45 54 50 M66 50 Q77 45 85 51" fill="none" stroke="${hair}" stroke-width="3" stroke-linecap="round"></path>
+          <path d="M60 58 L57 68 L61 69" fill="none" stroke="#ad6b58" stroke-width="1.8" stroke-linecap="round"></path>
+          <path d="M53 76 Q60 80 67 76" fill="none" stroke="#a94f53" stroke-width="2.5" stroke-linecap="round"></path>
+          <path d="M40 68 Q45 71 49 69 M71 69 Q76 71 80 68" fill="none" stroke="#e78c83" stroke-width="2" opacity=".65"></path>
+          <path d="M39 39 L46 33 M52 31 L58 29 M67 30 L74 34" fill="none" stroke="#fff" stroke-width="2" opacity=".28" stroke-linecap="round"></path>
+          ${hairAccessory}
+        </svg>
+      `;
+    }
+
     let state = {};
 
     function getRank(ovr) {
@@ -350,6 +450,17 @@
       if (ovr >= 60) return "B";
       if (ovr >= 50) return "C";
       return "D";
+    }
+
+    function chooseWeightedPlayer(players) {
+      const totalWeight = players.reduce((total, player) =>
+        total + RARITY_DRAW_WEIGHTS[getRank(player.ovr)], 0);
+      let ticket = Math.random() * totalWeight;
+      for (const player of players) {
+        ticket -= RARITY_DRAW_WEIGHTS[getRank(player.ovr)];
+        if (ticket < 0) return player;
+      }
+      return players[players.length - 1];
     }
 
     function addLog(message) {
@@ -373,7 +484,7 @@
         phase: "scout",
         points: INITIAL_POINTS,
         slots: Object.fromEntries(FORMATION.map(slot => [slot.key, null])),
-        candidates: {},
+        drawnPlayers: {},
         stageIndex: 0,
         gsPoints: 0,
         gsGoalDiff: 0,
@@ -387,7 +498,7 @@
       render();
     }
 
-    function drawCandidates(slotKey) {
+    function drawPlayer(slotKey) {
       const slot = FORMATION.find(item => item.key === slotKey);
       if (!slot || state.phase !== "scout" || state.slots[slotKey] || state.points < SCOUT_COST) return;
       const selectedIds = new Set(getSquad().map(player => player.id));
@@ -396,28 +507,30 @@
         addLog(`${slot.pos}の候補がいません。別のポジションを編成してください。`);
         return;
       }
-      const shuffled = [...available];
-      for (let index = shuffled.length - 1; index > 0; index--) {
-        const other = Math.floor(Math.random() * (index + 1));
-        [shuffled[index], shuffled[other]] = [shuffled[other], shuffled[index]];
-      }
+      const player = chooseWeightedPlayer(available);
       state.points -= SCOUT_COST;
-      state.candidates[slotKey] = shuffled.slice(0, Math.min(3, shuffled.length));
-      addLog(`${slot.label}枠の候補を${state.candidates[slotKey].length}人スカウトしました（-${SCOUT_COST}pt）。`);
+      state.drawnPlayers[slotKey] = player;
+      addLog(`${slot.label}枠をスカウト：${player.name}（${player.ovr}・${getRank(player.ovr)}ランク / -${SCOUT_COST}pt）`);
       render();
     }
 
-    function selectCandidate(slotKey, playerId) {
+    function selectDrawnPlayer(slotKey, playerId) {
       const slot = FORMATION.find(item => item.key === slotKey);
-      const player = state.candidates[slotKey]?.find(candidate => candidate.id === playerId);
+      const player = state.drawnPlayers[slotKey];
       const alreadySelected = getSquad().some(selected => selected.id === playerId);
-      if (!slot || !player || alreadySelected || state.phase !== "scout" || state.slots[slotKey]) return;
+      if (!slot || !player || player.id !== playerId || alreadySelected || state.phase !== "scout" || state.slots[slotKey]) return;
       state.slots[slotKey] = player;
-      delete state.candidates[slotKey];
+      delete state.drawnPlayers[slotKey];
       addLog(`${player.name}を${slot.label}に選出！ ${player.ovr}・${getRank(player.ovr)}ランク`);
       if (player.ovr >= 90) {
         addLog(`✨ ${player.name}のスター選手演出！`);
-        if ("vibrate" in navigator) navigator.vibrate(120);
+        if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+          try {
+            navigator.vibrate(120);
+          } catch (error) {
+            // Haptics are optional; unsupported devices should keep the draw flow uninterrupted.
+          }
+        }
       }
       render();
     }
@@ -525,17 +638,19 @@
       `;
     }
 
-    function renderPlayerCard(player, slot, candidate) {
+    function renderPlayerCard(player, slot) {
       const rank = getRank(player.ovr);
       const strong = player.ovr >= 90;
       return `
         <article class="candidate-card ${strong ? "strong-pick" : ""}">
           <div class="slot-topline"><span class="pos ${player.pos}">${slot.label}</span><span class="rank rank-${rank}">${rank}</span></div>
-          <div class="name">${player.name}</div>
-          <div class="meta">出身：${player.hometown} · 総合力 ${player.ovr}</div>
+          <div class="player-card-heading">
+            ${renderPlayerPortrait(player)}
+            <div class="player-identity"><div class="name">${player.name}</div><div class="meta">出身：${player.hometown} · 総合力 ${player.ovr}</div></div>
+          </div>
           <div class="attributes">${player.stats.map(stat => `<span class="attribute">${stat.label} ${stat.value}</span>`).join("")}</div>
           <p class="ability"><strong>固有能力</strong>：${player.ability}</p>
-          <button class="choose" onclick="selectCandidate('${slot.key}', '${player.id}')">この選手を選ぶ</button>
+          <button class="choose" onclick="selectDrawnPlayer('${slot.key}', '${player.id}')">この選手を選ぶ</button>
         </article>
       `;
     }
@@ -547,26 +662,29 @@
         return `
           <article class="slot-card ${player.ovr >= 90 ? "strong-pick" : ""}">
             <div class="slot-topline"><span class="pos ${player.pos}">${slot.label}</span><span class="rank rank-${rank}">${rank}</span></div>
-            <div class="name">${player.name}</div>
-            <div class="meta">出身：${player.hometown} · 総合力 ${player.ovr}</div>
+            <div class="player-card-heading">
+              ${renderPlayerPortrait(player, true)}
+              <div class="player-identity"><div class="name">${player.name}</div><div class="meta">出身：${player.hometown} · 総合力 ${player.ovr}</div></div>
+            </div>
             <div class="attributes">${player.stats.map(stat => `<span class="attribute">${stat.label} ${stat.value}</span>`).join("")}</div>
             <p class="ability"><strong>固有能力</strong>：${player.ability}</p>
           </article>
         `;
       }
       const selectedIds = new Set(getSquad().map(selected => selected.id));
-      const candidates = (state.candidates[slot.key] || []).filter(candidate => !selectedIds.has(candidate.id));
+      const drawnPlayer = state.drawnPlayers[slot.key];
+      const candidate = drawnPlayer && !selectedIds.has(drawnPlayer.id) ? drawnPlayer : null;
       return `
         <article class="slot-card empty">
           <div class="slot-topline"><span class="pos ${slot.pos}">${slot.label}</span><span class="meta">未編成</span></div>
-          ${candidates.length ? `
-            <div class="hint" style="margin-top:8px">候補から1人選択</div>
-            <div class="candidate-grid">${candidates.map(player => renderPlayerCard(player, slot, true)).join("")}</div>
-            <div class="draw-row"><p class="hint">選ぶとこの枠に登録されます。</p><button class="btn-quiet" onclick="drawCandidates('${slot.key}')" ${state.points < SCOUT_COST ? "disabled" : ""}>候補を引き直す · ${SCOUT_COST}pt</button></div>
+          ${candidate ? `
+            <div class="hint" style="margin-top:8px">今回のガチャ結果</div>
+            <div class="candidate-grid">${renderPlayerCard(candidate, slot)}</div>
+            <div class="draw-row"><p class="hint">選ぶとこの枠に登録されます。</p><button class="btn-quiet" onclick="drawPlayer('${slot.key}')" ${state.points < SCOUT_COST ? "disabled" : ""}>もう一度ガチャを引く · ${SCOUT_COST}pt</button></div>
           ` : `
             <div class="name">選手を探そう</div>
-            <p class="hint">同ポジションの候補3人から選べます。</p>
-            <button onclick="drawCandidates('${slot.key}')" ${state.points < SCOUT_COST ? "disabled" : ""}>候補を引く · ${SCOUT_COST}pt</button>
+            <p class="hint">1回のガチャで選手を1人スカウトします。</p>
+            <button onclick="drawPlayer('${slot.key}')" ${state.points < SCOUT_COST ? "disabled" : ""}>ガチャを引く · ${SCOUT_COST}pt</button>
           `}
         </article>
       `;
@@ -593,7 +711,7 @@
       const chips = FORMATION.map((slot, index) => {
         const player = state.slots[slot.key];
         if (!player) return `<div class="squad-chip"><span class="pos ${slot.pos}">${slot.label}</span><div class="meta">未編成</div></div>`;
-        return `<div class="squad-chip"><span class="pos ${player.pos}">${slot.label}</span><div class="name">${player.name}</div><div class="meta">${player.ovr} · ${getRank(player.ovr)}</div></div>`;
+        return `<div class="squad-chip">${renderPlayerPortrait(player, true)}<div class="squad-info"><span class="pos ${player.pos}">${slot.label}</span><div class="name">${player.name}</div><div class="meta">${player.ovr} · ${getRank(player.ovr)}</div></div></div>`;
       }).join("");
       return `<section class="panel"><div class="section-heading"><h2>4-3-3 チーム編成</h2><span class="meta">総合力 ${calcTeamPower()} · ${getRank(calcTeamPower())}</span></div><div class="team-grid">${chips}</div></section>`;
     }
@@ -625,12 +743,12 @@
         app.innerHTML = `
           <section class="panel">
             <div class="panel-heading">
-              <div><h2>ポジション別スカウト</h2><div class="hint">候補を見比べて、4-3-3の11枠を編成しよう。</div></div>
+              <div><h2>ポジション別スカウト</h2><div class="hint">1回のガチャで選手1人をスカウト。4-3-3の11枠を編成しよう。</div></div>
               <button onclick="startTournament()" ${squadCount !== TARGET_COUNT ? "disabled" : ""}>11人で試合開始 →</button>
             </div>
             <div class="progress-track" role="progressbar" aria-label="チーム編成" aria-valuenow="${squadCount}" aria-valuemin="0" aria-valuemax="${TARGET_COUNT}"><div class="progress-fill" style="width:${squadCount / TARGET_COUNT * 100}%"></div></div>
             <p class="rank-guide">ランク：40–49 D ／ 50–59 C ／ 60–69 B ／ 70–79 A ／ 80–89 S ／ 90–100 SS（境界値は上位ランク）</p>
-            <div class="hint">1枠の候補スカウトは${SCOUT_COST}pt。選手を選ぶまで枠の候補を引き直せます。</div>
+            <div class="hint">1回のガチャは${SCOUT_COST}pt。選手を選ぶか、もう一度ガチャを引き直せます。</div>
             ${renderFormation()}
           </section>
         `;
