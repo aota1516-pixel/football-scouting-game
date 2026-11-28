@@ -44,7 +44,7 @@
     .intro { max-width: 680px; margin: 8px 0 22px; color: var(--muted); }
     .status-bar {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
       margin-bottom: 18px;
     }
@@ -375,9 +375,8 @@
     </section>
   </main>
   <script>
-    const INITIAL_POINTS = 140;
-    const SCOUT_COST = 10;
     const TARGET_COUNT = 11;
+    const MAX_REROLLS_PER_SLOT = 1;
     const RARITY_DRAW_WEIGHTS = { SS: 1, S: 3, A: 6, B: 10, C: 16, D: 24 };
     const PLAYER_POOL = [
       ["g1", "蒼波 凛", "GK", 92, "瑠璃浜", "鋭い反射で至近距離のシュートを止める"],
@@ -464,9 +463,9 @@
 
     function renderPlayerPortrait(player, compact = false) {
       const seed = Array.from(player.id).reduce((total, character) => total + character.charCodeAt(0), 0);
-      const skinTones = ["#ffd1ad", "#e7b08b", "#c88769", "#f3d0b2", "#bd8065", "#f2c5a5"];
-      const hairColors = ["#24313e", "#563b38", "#b64f38", "#e0ad42", "#526d83", "#342c4d", "#293b2f", "#9d3f63"];
-      const eyeColors = ["#58d4cf", "#5d9fed", "#bb7ae2", "#bf9142", "#73c47c", "#e16f87"];
+      const skinTones = ["#f3d9c6", "#e8c1a4", "#d6a786", "#f5dbc4", "#c99678", "#e9c7aa"];
+      const hairColors = ["#1f252b", "#322823", "#46332c", "#594137", "#263745", "#362a3b", "#2f3a32", "#5a382f"];
+      const eyeColors = ["#3b2b25", "#48352a", "#55412f", "#39454b", "#6b4d35", "#4a3435"];
       const jerseyColors = { GK: "#d4a828", DF: "#4b8cb9", MF: "#43ae86", FW: "#d15f68" };
       const trimColors = { GK: "#fff0a6", DF: "#b7e5ff", MF: "#c5ffe1", FW: "#ffd1d5" };
       const hairstyles = [
@@ -587,7 +586,10 @@
     function getDrawBlockReason(slotKey) {
       const slot = FORMATION.find(item => item.key === slotKey);
       if (!slot || state.phase !== "scout" || state.slots[slotKey]) return "この枠ではスカウトできません。";
-      if (state.points < SCOUT_COST) return "スカウト資金が不足しています。";
+      const isReroll = Boolean(state.drawnPlayers[slotKey]);
+      if (isReroll && state.rerollsUsed[slotKey] >= MAX_REROLLS_PER_SLOT) {
+        return "この枠の引き直しは1回までです。現在の候補を選んでください。";
+      }
       const availableCount = getAvailableDrawPlayers(slotKey).length;
       if (!availableCount) return `${slot.pos}の未使用選手がいません。`;
 
@@ -610,10 +612,10 @@
     function resetGame() {
       state = {
         phase: "scout",
-        points: INITIAL_POINTS,
         slots: Object.fromEntries(FORMATION.map(slot => [slot.key, null])),
         drawnPlayers: {},
         usedPlayerIds: [],
+        rerollsUsed: Object.fromEntries(FORMATION.map(slot => [slot.key, 0])),
         activeSlotKey: null,
         stageIndex: 0,
         gsPoints: 0,
@@ -624,12 +626,13 @@
         lastMatch: null
       };
       document.getElementById("log").replaceChildren();
-      addLog("4-3-3の架空チームづくりを開始。スカウト資金140pt！");
+      addLog("4-3-3の架空チームづくりを開始。各枠のガチャは引き直し1回まで！");
       render();
     }
 
     function drawPlayer(slotKey) {
       const slot = FORMATION.find(item => item.key === slotKey);
+      const isReroll = Boolean(state.drawnPlayers[slotKey]);
       const reason = getDrawBlockReason(slotKey);
       if (reason) {
         addLog(reason);
@@ -642,11 +645,11 @@
         return;
       }
       const player = chooseWeightedPlayer(available);
-      state.points -= SCOUT_COST;
       state.usedPlayerIds.push(player.id);
       state.drawnPlayers[slotKey] = player;
+      if (isReroll) state.rerollsUsed[slotKey] += 1;
       state.activeSlotKey = slotKey;
-      addLog(`${slot.label}枠をスカウト：${player.name}（${player.ovr}・${getRank(player.ovr)}ランク / -${SCOUT_COST}pt）`);
+      addLog(`${slot.label}枠をスカウト：${player.name}（${player.ovr}・${getRank(player.ovr)}ランク${isReroll ? " / 引き直し" : ""}）`);
       render();
     }
 
@@ -769,7 +772,6 @@
       const power = squad.length ? calcTeamPower() : "-";
       const rank = squad.length ? `<span class="rank rank-${getRank(calcTeamPower())}">${getRank(calcTeamPower())}</span>` : "";
       document.getElementById("statusBar").innerHTML = `
-        <div class="stat"><span class="stat-label">スカウト資金</span><span class="stat-value">${state.points}<small> pt</small></span></div>
         <div class="stat"><span class="stat-label">チーム総合力</span><span class="stat-value">${power} ${rank}</span></div>
         <div class="stat"><span class="stat-label">編成状況</span><span class="stat-value">${squad.length} / ${TARGET_COUNT}人</span></div>
         <div class="stat"><span class="stat-label">フォーメーション</span><span class="stat-value">4-3-3 · ${counts.GK}-${counts.DF}-${counts.MF}-${counts.FW}</span></div>
@@ -805,7 +807,7 @@
           ${player ? renderPlayerPortrait(player, true) : `<div class="pitch-empty" aria-hidden="true">＋</div>`}
           <div class="pitch-name">${player ? player.name : "スカウト待ち"}</div>
           <div class="pitch-meta">${player ? `${selected ? "" : "候補 · "}${player.ovr} · ${getRank(player.ovr)}` : "未編成"}</div>
-          ${!selected && !candidate ? `<button onclick="drawPlayer('${slot.key}')" ${reason ? "disabled" : ""} aria-label="${slot.label}のガチャを引く">${state.points >= SCOUT_COST ? "ガチャを引く" : "資金不足"}</button>${reason ? `<p class="draw-reason">${reason}</p>` : ""}` : candidate ? `<span class="pitch-held">候補あり</span>` : ""}
+          ${!selected && !candidate ? `<button onclick="drawPlayer('${slot.key}')" ${reason ? "disabled" : ""} aria-label="${slot.label}のガチャを引く">ガチャを引く</button>${reason ? `<p class="draw-reason">${reason}</p>` : ""}` : candidate ? `<span class="pitch-held">候補あり</span>` : ""}
         </div>
       `;
     }
@@ -817,13 +819,14 @@
       return `<div class="scout-results">${pending.map(slot => {
         const player = state.drawnPlayers[slot.key];
         const reason = getDrawBlockReason(slot.key);
+        const rerollsRemaining = MAX_REROLLS_PER_SLOT - state.rerollsUsed[slot.key];
         return `
           <section class="scout-result ${activeSlotKey === slot.key ? "is-active" : ""}">
             <div class="section-heading"><h3>${slot.label}枠 · スカウト結果</h3><span class="meta">${activeSlotKey === slot.key ? "選択中" : "候補"}</span></div>
             <div class="candidate-grid">${renderPlayerCard(player, slot)}</div>
             <div class="draw-row">
               <p class="hint">選ぶとこの枠に登録されます。</p>
-              <button class="btn-quiet" onclick="drawPlayer('${slot.key}')" ${reason ? "disabled" : ""}>もう一度ガチャを引く · ${SCOUT_COST}pt</button>
+              <button class="btn-quiet" onclick="drawPlayer('${slot.key}')" ${reason ? "disabled" : ""}>${rerollsRemaining ? `もう一度ガチャを引く（残り${rerollsRemaining}回）` : "引き直し済み"}</button>
             </div>
             ${reason ? `<p class="draw-reason">${reason}</p>` : ""}
           </section>
@@ -910,7 +913,7 @@
             </div>
             <div class="progress-track" role="progressbar" aria-label="チーム編成" aria-valuenow="${squadCount}" aria-valuemin="0" aria-valuemax="${TARGET_COUNT}"><div class="progress-fill" style="width:${squadCount / TARGET_COUNT * 100}%"></div></div>
             <p class="rank-guide">ランク：40–49 D ／ 50–59 C ／ 60–69 B ／ 70–79 A ／ 80–89 S ／ 90–100 SS（境界値は上位ランク）</p>
-            <div class="hint">1回のガチャは${SCOUT_COST}pt。選手を選ぶか、もう一度ガチャを引き直せます。</div>
+            <div class="hint">各枠のガチャは初回1回＋引き直し1回まで。候補を選んで11人を編成しよう。</div>
             ${renderFormation()}
           </section>
         `;
