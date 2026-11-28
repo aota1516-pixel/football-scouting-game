@@ -154,11 +154,33 @@
     }
     .pitch-slot button { width: 100%; padding: 4px 3px; border-radius: 6px; font-size: .64rem; }
     .pitch-held { color: var(--gold); font-size: .6rem; font-weight: 800; }
-    .scout-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; margin-top: 16px; }
-    .scout-result { min-width: 0; padding: 11px; border: 1px solid #36545b; border-radius: 12px; background: #0b1c23eF; }
-    .scout-result.is-active { border-color: var(--gold); box-shadow: 0 0 18px #ffd16644; }
-    .scout-result h3 { margin: 0; font-size: .9rem; }
-    .scout-result .candidate-grid { grid-template-columns: 1fr; }
+    .draw-dialog {
+      width: min(580px, calc(100vw - 24px));
+      max-width: 580px;
+      max-height: 92vh;
+      margin: auto;
+      padding: clamp(16px, 4vw, 28px);
+      overflow-y: auto;
+      border: 1px solid #6c9290;
+      border-radius: 20px;
+      background: radial-gradient(ellipse at 50% 0, #244941, transparent 65%), #10212b;
+      color: var(--text);
+      box-shadow: 0 24px 80px #000b;
+    }
+    .draw-dialog::backdrop { background: #041017d9; backdrop-filter: blur(7px); }
+    .draw-dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .draw-dialog h2 { margin: 12px 0 5px; text-align: center; font-size: 1.15rem; }
+    .draw-dialog .candidate-grid { grid-template-columns: minmax(0, 1fr); width: min(100%, 440px); margin: 0 auto; }
+    .draw-dialog .candidate-card { border-color: #53746f; background: #0c1a23b8; }
+    .draw-dialog .player-portrait { width: clamp(148px, 34vw, 190px); height: clamp(148px, 34vw, 190px); flex-basis: clamp(148px, 34vw, 190px); border-width: 3px; }
+    .draw-dialog .player-card-heading { gap: 13px; }
+    .draw-dialog .player-identity { text-align: center; }
+    .draw-dialog .player-identity .name { font-size: 1.35rem; }
+    .draw-dialog .attributes { justify-content: center; }
+    .draw-dialog .ability { font-size: .88rem; text-align: center; }
+    .draw-dialog .candidate-card .choose { padding: 13px; font-size: 1.02rem; }
+    .draw-dialog .draw-reroll { display: block; width: min(100%, 440px); margin: 11px auto 0; }
+    .draw-dialog .draw-reason { width: min(100%, 440px); margin: 8px auto 0; text-align: center; }
     .draw-reason { min-height: 1.4em; margin: 0; color: #ffd98a; font-size: .74rem; }
     .selected-details { margin-top: 15px; border: 1px solid #28434d; border-radius: 11px; background: #0c1a23; }
     .selected-details summary { padding: 10px 12px; color: var(--lime); cursor: pointer; font-size: .84rem; font-weight: 800; }
@@ -347,7 +369,6 @@
       .pitch-meta { font-size: .56rem; }
       .pitch-slot button { font-size: .58rem; }
       .pitch-row.goalkeeper { min-width: 86px; }
-      .scout-results { grid-template-columns: 1fr; }
       .selected-detail-grid { grid-template-columns: 1fr; }
       .team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .panel-heading, .section-heading { align-items: flex-start; }
@@ -790,7 +811,7 @@
           </div>
           <div class="attributes">${player.stats.map(stat => `<span class="attribute">${stat.label} ${stat.value}</span>`).join("")}</div>
           <p class="ability"><strong>固有能力</strong>：${player.ability}</p>
-          <button class="choose" onclick="selectDrawnPlayer('${slot.key}', '${player.id}')">この選手を選ぶ</button>
+          <button class="choose" onclick="selectDrawnPlayer('${slot.key}', '${player.id}')">この選手に決定</button>
         </article>
       `;
     }
@@ -815,23 +836,19 @@
     function renderDrawResults() {
       const pending = FORMATION.filter(slot => state.drawnPlayers[slot.key] && !state.slots[slot.key]);
       if (!pending.length) return "";
-      const activeSlotKey = getActiveSlotKey();
-      return `<div class="scout-results">${pending.map(slot => {
-        const player = state.drawnPlayers[slot.key];
-        const reason = getDrawBlockReason(slot.key);
-        const rerollsRemaining = MAX_REROLLS_PER_SLOT - state.rerollsUsed[slot.key];
-        return `
-          <section class="scout-result ${activeSlotKey === slot.key ? "is-active" : ""}">
-            <div class="section-heading"><h3>${slot.label}枠 · スカウト結果</h3><span class="meta">${activeSlotKey === slot.key ? "選択中" : "候補"}</span></div>
-            <div class="candidate-grid">${renderPlayerCard(player, slot)}</div>
-            <div class="draw-row">
-              <p class="hint">選ぶとこの枠に登録されます。</p>
-              <button class="btn-quiet" onclick="drawPlayer('${slot.key}')" ${reason ? "disabled" : ""}>${rerollsRemaining ? `もう一度ガチャを引く（残り${rerollsRemaining}回）` : "引き直し済み"}</button>
-            </div>
-            ${reason ? `<p class="draw-reason">${reason}</p>` : ""}
-          </section>
-        `;
-      }).join("")}</div>`;
+      const slot = pending[0];
+      const player = state.drawnPlayers[slot.key];
+      const reason = getDrawBlockReason(slot.key);
+      const rerollsRemaining = MAX_REROLLS_PER_SLOT - state.rerollsUsed[slot.key];
+      return `
+        <dialog class="draw-dialog" id="drawDialog" aria-labelledby="drawDialogTitle">
+          <div class="draw-dialog-heading"><span class="pos ${slot.pos}">${slot.label}枠</span><span class="meta">残り${TARGET_COUNT - getSquad().length}枠 · 編成済み${getSquad().length}/${TARGET_COUNT}</span></div>
+          <h2 id="drawDialogTitle">スカウト結果</h2>
+          <div class="candidate-grid">${renderPlayerCard(player, slot)}</div>
+          <button class="btn-quiet draw-reroll" onclick="drawPlayer('${slot.key}')" ${reason ? "disabled" : ""}>${rerollsRemaining ? `もう一度引き直す（残り${rerollsRemaining}回）` : "引き直し済み"}</button>
+          ${reason ? `<p class="draw-reason" role="status">${reason}</p>` : ""}
+        </dialog>
+      `;
     }
 
     function renderSelectedRosterDetails() {
@@ -943,6 +960,11 @@
           ${renderHistory()}
           ${renderSquadPanel()}
         `;
+      }
+      const drawDialog = app.querySelector("#drawDialog");
+      if (drawDialog) {
+        drawDialog.addEventListener("cancel", event => event.preventDefault());
+        drawDialog.showModal();
       }
     }
 
