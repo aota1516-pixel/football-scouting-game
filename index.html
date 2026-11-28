@@ -3,230 +3,311 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>架空サッカー ドパスカウト（大会制覇チャレンジ）</title>
+  <meta name="theme-color" content="#08131c" />
+  <title>架空サッカー スカウト・マネージャー</title>
   <style>
+    :root {
+      color-scheme: dark;
+      --bg: #08131c;
+      --panel: #10212b;
+      --panel-light: #162d38;
+      --line: #28434d;
+      --muted: #9db3b7;
+      --text: #f1f7f4;
+      --lime: #c8f169;
+      --mint: #58d6a5;
+      --gold: #ffd166;
+      --danger: #ff8291;
+    }
+    * { box-sizing: border-box; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #0f172a;
-      color: #f8fafc;
       margin: 0;
-      padding: 20px;
+      padding: 28px 20px 48px;
+      background:
+        radial-gradient(ellipse at 82% 0%, #163b36 0, transparent 34rem),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif;
+      line-height: 1.55;
     }
-    .container {
-      max-width: 960px;
-      margin: 0 auto;
+    button { font: inherit; }
+    .container { max-width: 1080px; margin: 0 auto; }
+    .eyebrow {
+      margin: 0 0 5px;
+      color: var(--lime);
+      font-size: .76rem;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
     }
-    h1 {
-      font-size: 1.5rem;
-      margin-bottom: 8px;
-      color: #38bdf8;
-    }
+    h1 { margin: 0; font-size: clamp(1.55rem, 4vw, 2.45rem); letter-spacing: -.04em; }
+    .intro { max-width: 680px; margin: 8px 0 22px; color: var(--muted); }
     .status-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 16px;
-      background: #1e293b;
-      padding: 12px 16px;
-      border-radius: 10px;
-      margin-bottom: 20px;
-      font-weight: bold;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-      gap: 12px;
-      margin-bottom: 24px;
-    }
-    .card {
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .pos {
-      display: inline-block;
-      font-size: 0.75rem;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-weight: bold;
-      margin-bottom: 6px;
-    }
-    .GK { background: #eab308; color: #0f172a; }
-    .DF { background: #3b82f6; color: #fff; }
-    .MF { background: #10b981; color: #0f172a; }
-    .FW { background: #ef4444; color: #fff; }
-    .name { font-size: 1.05rem; font-weight: bold; margin-bottom: 4px; }
-    .meta { font-size: 0.85rem; color: #cbd5e1; margin-bottom: 10px; }
-    button {
-      cursor: pointer;
-      border: none;
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-weight: bold;
-      background: #22c55e;
-      color: #052e16;
-      transition: opacity 0.15s;
-    }
-    button:hover:not(:disabled) { opacity: 0.9; }
-    button:disabled {
-      background: #475569;
-      color: #94a3b8;
-      cursor: not-allowed;
-    }
-    .btn-secondary {
-      background: #38bdf8;
-      color: #082f49;
-    }
-    .btn-danger {
-      background: #f43f5e;
-      color: #fff;
-    }
-    .panel {
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 20px;
-    }
-    .log {
-      background: #090d16;
-      border-radius: 8px;
-      padding: 12px;
-      max-height: 240px;
-      overflow-y: auto;
-      font-size: 0.9rem;
-      line-height: 1.6;
-    }
-    .squad-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 8px;
-    }
-    .squad-chip {
-      background: #0f172a;
-      border: 1px solid #475569;
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-    }
-    .formation-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 10px;
+      margin-bottom: 18px;
+    }
+    .stat {
+      min-width: 0;
+      padding: 12px 15px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #10212bd9;
+    }
+    .stat-label { display: block; color: var(--muted); font-size: .76rem; }
+    .stat-value { display: block; margin-top: 2px; font-size: 1.05rem; font-weight: 800; }
+    .panel {
+      margin-bottom: 16px;
+      padding: clamp(15px, 3vw, 22px);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: linear-gradient(145deg, #132832, #0e1e28);
+      box-shadow: 0 14px 35px #00000018;
+    }
+    .panel-heading, .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .panel-heading { margin-bottom: 14px; }
+    .panel-heading h2, .section-heading h2 { margin: 0; font-size: 1.12rem; }
+    .section-heading { margin: 22px 0 10px; }
+    .hint, .rank-guide { color: var(--muted); font-size: .82rem; }
+    .formation-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 15px;
     }
     .position-group {
-      background: #111827;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 10px;
+      min-width: 0;
+      padding: 11px;
+      border: 1px solid #28434d;
+      border-radius: 13px;
+      background: #0c1a23;
     }
     .position-group h3 {
-      margin: 0 0 8px;
-      font-size: 0.95rem;
+      display: flex;
+      justify-content: space-between;
+      margin: 0 0 10px;
+      font-size: .95rem;
     }
-    .slot-list {
-      display: grid;
-      gap: 8px;
-    }
+    .position-group h3 span { color: var(--muted); font-size: .78rem; font-weight: 500; }
+    .slot-list { display: grid; gap: 10px; }
     .slot-card {
-      min-height: 96px;
-      background: #1e293b;
-      border: 1px solid #475569;
-      border-radius: 9px;
-      padding: 9px;
+      min-width: 0;
+      padding: 11px;
+      border: 1px solid #29414a;
+      border-radius: 11px;
+      background: var(--panel);
     }
-    .slot-card.empty {
-      border-style: dashed;
-      color: #94a3b8;
+    .slot-card.empty { border-style: dashed; }
+    .slot-topline { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .pos {
+      display: inline-flex;
+      align-items: center;
+      min-height: 22px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: #344852;
+      color: #fff;
+      font-size: .68rem;
+      font-weight: 850;
+      letter-spacing: .06em;
     }
-    .slot-card button {
-      width: 100%;
-      margin-top: 8px;
-    }
+    .GK { background: #e8b84f; color: #182017; }
+    .DF { background: #5da8ec; color: #071a2a; }
+    .MF { background: #58d6a5; color: #08251d; }
+    .FW { background: #fc7c70; color: #2b1110; }
+    .name { margin: 7px 0 1px; font-size: 1rem; font-weight: 800; }
+    .meta { color: var(--muted); font-size: .79rem; }
     .rank {
       display: inline-block;
-      min-width: 28px;
+      min-width: 31px;
       margin-left: 4px;
-      border-radius: 999px;
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: #637480;
+      color: white;
       text-align: center;
-      font-size: 0.75rem;
-      font-weight: bold;
+      font-size: .72rem;
+      font-weight: 900;
+    }
+    .rank-SS { background: #ffd166; color: #49320b; }
+    .rank-S { background: #fc8295; }
+    .rank-A { background: #b19cf5; color: #251657; }
+    .rank-B { background: #77c8ed; color: #102d3a; }
+    .rank-C { background: #70d7a8; color: #0d3926; }
+    .rank-D { background: #aab8c0; color: #1d2b31; }
+    .attributes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 9px 0;
+    }
+    .attribute {
       padding: 2px 6px;
-      background: #64748b;
-      color: #fff;
+      border: 1px solid #2c4650;
+      border-radius: 6px;
+      color: #d3e2e0;
+      font-size: .7rem;
     }
-    .rank-SS { background: #facc15; color: #713f12; }
-    .rank-S { background: #fb7185; color: #fff; }
-    .rank-A { background: #a78bfa; color: #fff; }
-    .rank-B { background: #38bdf8; color: #082f49; }
-    .rank-C { background: #34d399; color: #064e3b; }
-    .rank-D { background: #94a3b8; color: #0f172a; }
-    .rank-guide {
-      color: #94a3b8;
-      font-size: 0.82rem;
-      line-height: 1.7;
+    .ability { margin: 8px 0 0; color: #bfd0cd; font-size: .76rem; }
+    .ability strong { color: var(--lime); }
+    .candidate-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 9px;
+      margin-top: 10px;
     }
-    @media (max-width: 720px) {
-      body { padding: 12px; }
+    .candidate-card {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      padding: 11px;
+      border: 1px solid #36545b;
+      border-radius: 10px;
+      background: var(--panel-light);
+    }
+    .candidate-card .choose { width: 100%; margin-top: auto; padding-top: 9px; }
+    .candidate-card .ability { flex: 1; }
+    button {
+      border: 0;
+      border-radius: 9px;
+      padding: 9px 13px;
+      background: var(--lime);
+      color: #18220e;
+      font-weight: 850;
+      cursor: pointer;
+      transition: transform .15s ease, filter .15s ease, opacity .15s ease;
+    }
+    button:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); }
+    button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+    button:disabled { background: #364950; color: #91a1a2; cursor: not-allowed; }
+    .btn-secondary { background: #7de0c0; }
+    .btn-quiet { border: 1px solid #46616a; background: transparent; color: var(--text); }
+    .btn-danger { background: #f08089; color: #2b1110; }
+    .draw-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 11px; }
+    .draw-row .hint { margin: 0; }
+    .progress-track { height: 6px; overflow: hidden; border-radius: 99px; background: #263b42; }
+    .progress-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--mint), var(--lime)); transition: width .25s ease; }
+    .rank-guide { margin: 8px 0; line-height: 1.8; }
+    .team-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .squad-chip {
+      padding: 9px 10px;
+      border: 1px solid #29414a;
+      border-radius: 9px;
+      background: #0c1a23;
+      font-size: .8rem;
+    }
+    .squad-chip .name { margin: 4px 0 0; font-size: .84rem; }
+    .match-summary {
+      margin: 12px 0;
+      padding: 14px;
+      border: 1px solid #35535a;
+      border-radius: 12px;
+      background: #0b1a22;
+    }
+    .match-score { margin: 7px 0; font-size: clamp(1.5rem, 5vw, 2rem); font-weight: 900; }
+    .match-score .won { color: var(--lime); }
+    .match-score .lost { color: var(--danger); }
+    .result-label { color: var(--lime); font-weight: 850; }
+    .result-label.lost { color: var(--danger); }
+    .history-list { display: grid; gap: 7px; padding: 0; list-style: none; }
+    .history-item { padding: 9px 11px; border-radius: 8px; background: #0c1a23; font-size: .82rem; }
+    .log {
+      max-height: 220px;
+      overflow-y: auto;
+      padding: 11px;
+      border-radius: 10px;
+      background: #09151c;
+      color: #cad9d6;
+      font-size: .82rem;
+      line-height: 1.75;
+    }
+    .log div + div { border-top: 1px solid #1d3038; }
+    .strong-pick {
+      animation: reveal 1.1s ease-out;
+      border-color: #e8ce68;
+      box-shadow: 0 0 22px #f7d96b82, inset 0 0 16px #f7d96b24;
+    }
+    @keyframes reveal {
+      0% { box-shadow: 0 0 0 #f7d96b00; }
+      35% { box-shadow: 0 0 32px #f7d96bcc, inset 0 0 22px #f7d96b55; }
+      100% { box-shadow: 0 0 14px #f7d96b35, inset 0 0 8px #f7d96b10; }
+    }
+    @media (max-width: 800px) {
+      .formation-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .status-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 480px) {
+      body { padding: 18px 12px 32px; }
       .formation-grid { grid-template-columns: 1fr; }
-      .status-bar { gap: 8px 12px; }
-      h1 { font-size: 1.28rem; }
+      .team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .panel-heading, .section-heading { align-items: flex-start; }
+      .panel-heading { flex-direction: column; }
+      .draw-row { align-items: flex-start; flex-direction: column; }
+      .draw-row button { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>⚽ 架空サッカー ドパスカウト：大会制覇チャレンジ</h1>
-    <p style="color:#94a3b8; margin-top:0;">
-        架空選手をポジションごとにガチャでスカウトし、4-3-3の11人で架空大会制覇を目指そう！
-    </p>
-
-    <div class="status-bar" id="statusBar"></div>
+  <main class="container">
+    <header>
+      <p class="eyebrow">Fantasy football · scouting challenge</p>
+      <h1>架空サッカー スカウト・マネージャー</h1>
+      <p class="intro">候補選手を見極めて、4-3-3のチームを編成。架空の舞台でトーナメント優勝を目指そう。</p>
+    </header>
+    <section class="status-bar" id="statusBar" aria-label="チーム状況"></section>
     <div id="app"></div>
-
-    <div class="panel">
-      <strong>試合・スカウトログ</strong>
-      <div class="log" id="log"></div>
-    </div>
-  </div>
-
+    <section class="panel" aria-labelledby="logHeading">
+      <div class="section-heading"><h2 id="logHeading">スカウト・試合ログ</h2></div>
+      <div class="log" id="log" aria-live="polite"></div>
+    </section>
+  </main>
   <script>
-    const PLAYER_POOL = [
-      { id: "g1", name: "蒼波 凛", pos: "GK", ovr: 92 },
-      { id: "g2", name: "星野 透馬", pos: "GK", ovr: 84 },
-      { id: "g3", name: "霧島 颯太", pos: "GK", ovr: 76 },
-      { id: "g4", name: "月城 悠", pos: "GK", ovr: 68 },
-      { id: "d1", name: "焔坂 奏", pos: "DF", ovr: 94 },
-      { id: "d2", name: "朝霧 玲央", pos: "DF", ovr: 88 },
-      { id: "d3", name: "雷堂 駿", pos: "DF", ovr: 82 },
-      { id: "d4", name: "氷室 遼", pos: "DF", ovr: 79 },
-      { id: "d5", name: "銀鞠 大智", pos: "DF", ovr: 73 },
-      { id: "d6", name: "風見 純", pos: "DF", ovr: 67 },
-      { id: "d7", name: "砂川 迅", pos: "DF", ovr: 62 },
-      { id: "d8", name: "光森 淳", pos: "DF", ovr: 55 },
-      { id: "m1", name: "天鷹 輝", pos: "MF", ovr: 96 },
-      { id: "m2", name: "翠川 澪", pos: "MF", ovr: 89 },
-      { id: "m3", name: "夢野 央", pos: "MF", ovr: 85 },
-      { id: "m4", name: "楓原 直", pos: "MF", ovr: 78 },
-      { id: "m5", name: "桜庭 蒼", pos: "MF", ovr: 72 },
-      { id: "m6", name: "鳴海 惺", pos: "MF", ovr: 64 },
-      { id: "m7", name: "空門 颯", pos: "MF", ovr: 58 },
-      { id: "f1", name: "紅月 ルシア", pos: "FW", ovr: 98 },
-      { id: "f2", name: "神代 アキト", pos: "FW", ovr: 91 },
-      { id: "f3", name: "白嶺 カナタ", pos: "FW", ovr: 87 },
-      { id: "f4", name: "藍野 セイ", pos: "FW", ovr: 80 },
-      { id: "f5", name: "夕凪 ハルト", pos: "FW", ovr: 75 },
-      { id: "f6", name: "春咲 コウ", pos: "FW", ovr: 69 },
-      { id: "f7", name: "青葉 レン", pos: "FW", ovr: 63 }
-    ];
-
-    const INITIAL_POINTS = 135;
+    const INITIAL_POINTS = 140;
     const SCOUT_COST = 10;
     const TARGET_COUNT = 11;
+    const PLAYER_POOL = [
+      ["g1", "蒼波 凛", "GK", 92, "瑠璃浜", "鋭い反射で至近距離のシュートを止める"],
+      ["g2", "星野 透馬", "GK", 84, "星見ヶ丘", "正確な配球で素早い攻撃の起点になる"],
+      ["g3", "霧島 颯太", "GK", 76, "霧笛の里", "冷静な位置取りでコースを限定する"],
+      ["g4", "月城 悠", "GK", 68, "月白高原", "最後まで粘るセービングが持ち味"],
+      ["d1", "焔坂 奏", "DF", 94, "緋色台地", "鋭い読みで相手の攻撃を先回りする"],
+      ["d2", "朝霧 玲央", "DF", 88, "朝霧港", "空中戦に強くセットプレーでも頼れる"],
+      ["d3", "雷堂 駿", "DF", 82, "雷鳴平原", "一気に駆け上がる攻守の切り替えが武器"],
+      ["d4", "氷室 遼", "DF", 79, "氷晶谷", "粘り強いマークで自由を与えない"],
+      ["d5", "銀鞠 大智", "DF", 73, "銀砂の町", "体を張ったブロックでゴールを守る"],
+      ["d6", "風見 純", "DF", 67, "風見台", "軽快な足運びで広い範囲をカバー"],
+      ["d7", "砂川 迅", "DF", 62, "砂時計島", "機を見たタックルでボールを奪う"],
+      ["d8", "光森 淳", "DF", 55, "光樹の森", "丁寧なパスで後方から組み立てる"],
+      ["m1", "天鷹 輝", "MF", 96, "天翔峰", "広い視野から決定機を生むパスを通す"],
+      ["m2", "翠川 澪", "MF", 89, "翠流の町", "巧みなボールキープで試合を落ち着かせる"],
+      ["m3", "夢野 央", "MF", 85, "夢見野", "運動量を生かして攻守に顔を出す"],
+      ["m4", "楓原 直", "MF", 78, "楓並木村", "鋭い縦パスで前線へリズムを届ける"],
+      ["m5", "桜庭 蒼", "MF", 72, "桜色渓谷", "正確なキックでセットプレーを演出する"],
+      ["m6", "鳴海 惺", "MF", 64, "鳴海諸島", "粘り強いプレスで相手の判断を遅らせる"],
+      ["m7", "空門 颯", "MF", 58, "空門高地", "素早いターンでマークをかわす"],
+      ["f1", "紅月 ルシア", "FW", 98, "紅月湾", "鋭いシュートで試合の流れを変える"],
+      ["f2", "神代 アキト", "FW", 91, "神木の都", "裏への飛び出しで守備の隙を突く"],
+      ["f3", "白嶺 カナタ", "FW", 87, "白嶺の町", "緩急のあるドリブルで局面を打開する"],
+      ["f4", "藍野 セイ", "FW", 80, "藍風半島", "味方との連係でゴール前に進入する"],
+      ["f5", "夕凪 ハルト", "FW", 75, "夕凪岬", "強いキープで味方の攻め上がりを待つ"],
+      ["f6", "春咲 コウ", "FW", 69, "春咲平野", "思い切りのよいシュートでゴールを狙う"],
+      ["f7", "青葉 レン", "FW", 63, "青葉の里", "スピードを生かしてサイドを突破する"]
+    ];
+    const STAT_LABELS = {
+      GK: ["反射", "セーブ", "配球"],
+      DF: ["守備", "対人", "走力"],
+      MF: ["パス", "視野", "運動量"],
+      FW: ["決定力", "走力", "ドリブル"]
+    };
     const FORMATION = [
       { key: "GK-1", pos: "GK", label: "GK" },
       { key: "DF-1", pos: "DF", label: "CB" },
@@ -240,11 +321,30 @@
       { key: "FW-2", pos: "FW", label: "FW" },
       { key: "FW-3", pos: "FW", label: "FW" }
     ];
+    const TOURNAMENT_STAGES = [
+      { name: "グループステージ 第1戦", oppName: "アウロラ連合", oppPower: 76, isKnockout: false },
+      { name: "グループステージ 第2戦", oppName: "ヴェルタ王国", oppPower: 82, isKnockout: false },
+      { name: "グループステージ 第3戦", oppName: "ノルディカ共和国", oppPower: 86, isKnockout: false },
+      { name: "決勝トーナメント 1回戦", oppName: "エクシア連邦", oppPower: 83, isKnockout: true },
+      { name: "準々決勝", oppName: "リオネル帝国", oppPower: 85, isKnockout: true },
+      { name: "準決勝", oppName: "セレスト共同体", oppPower: 88, isKnockout: true },
+      { name: "決勝", oppName: "アルカディア王国", oppPower: 89, isKnockout: true }
+    ];
+    const PLAYER_POOL_WITH_STATS = PLAYER_POOL.map(([id, name, pos, ovr, hometown, ability], index) => {
+      const offsets = [((index * 7) % 9) - 4, ((index * 5 + 2) % 9) - 4, ((index * 3 + 1) % 9) - 4];
+      return {
+        id, name, pos, ovr, hometown, ability,
+        stats: STAT_LABELS[pos].map((label, statIndex) => ({
+          label,
+          value: Math.max(40, Math.min(99, ovr + offsets[statIndex]))
+        }))
+      };
+    });
 
     let state = {};
 
     function getRank(ovr) {
-      if (ovr >= 90 && ovr <= 100) return "SS";
+      if (ovr >= 90) return "SS";
       if (ovr >= 80) return "S";
       if (ovr >= 70) return "A";
       if (ovr >= 60) return "B";
@@ -252,11 +352,20 @@
       return "D";
     }
 
-    function addLog(msg) {
-      const logEl = document.getElementById("log");
+    function addLog(message) {
       const line = document.createElement("div");
-      line.textContent = msg;
-      logEl.prepend(line);
+      line.textContent = message;
+      document.getElementById("log").prepend(line);
+    }
+
+    function getSquad() {
+      return FORMATION.map(slot => state.slots[slot.key]).filter(Boolean);
+    }
+
+    function calcTeamPower() {
+      const squad = getSquad();
+      if (!squad.length) return 0;
+      return Math.round(squad.reduce((sum, player) => sum + player.ovr, 0) / squad.length * 10) / 10;
     }
 
     function resetGame() {
@@ -264,127 +373,141 @@
         phase: "scout",
         points: INITIAL_POINTS,
         slots: Object.fromEntries(FORMATION.map(slot => [slot.key, null])),
+        candidates: {},
         stageIndex: 0,
         gsPoints: 0,
         gsGoalDiff: 0,
         wonAll: false,
-        defeatedStage: ""
+        defeatedStage: "",
+        history: [],
+        lastMatch: null
       };
-      document.getElementById("log").innerHTML = "";
-      addLog("🔄 4-3-3の架空選手スカウトを開始しました！");
+      document.getElementById("log").replaceChildren();
+      addLog("4-3-3の架空チームづくりを開始。スカウト資金140pt！");
       render();
     }
 
-    function getSquad() {
-      return FORMATION
-        .map(slot => state.slots[slot.key])
-        .filter(Boolean);
-    }
-
-    function scoutSlot(slotKey) {
-      if (state.points < SCOUT_COST) return;
+    function drawCandidates(slotKey) {
       const slot = FORMATION.find(item => item.key === slotKey);
-      if (!slot) return;
-
-      const squadIds = new Set(getSquad().map(player => player.id));
-      const available = PLAYER_POOL.filter(player =>
-        player.pos === slot.pos && !squadIds.has(player.id)
-      );
-      if (available.length === 0) return;
-
-      const player = available[Math.floor(Math.random() * available.length)];
+      if (!slot || state.phase !== "scout" || state.slots[slotKey] || state.points < SCOUT_COST) return;
+      const selectedIds = new Set(getSquad().map(player => player.id));
+      const available = PLAYER_POOL_WITH_STATS.filter(player => player.pos === slot.pos && !selectedIds.has(player.id));
+      if (!available.length) {
+        addLog(`${slot.pos}の候補がいません。別のポジションを編成してください。`);
+        return;
+      }
+      const shuffled = [...available];
+      for (let index = shuffled.length - 1; index > 0; index--) {
+        const other = Math.floor(Math.random() * (index + 1));
+        [shuffled[index], shuffled[other]] = [shuffled[other], shuffled[index]];
+      }
       state.points -= SCOUT_COST;
-      state.slots[slotKey] = player;
-      addLog(`✅ スカウト成功：${player.name}（${player.pos} / ${player.ovr} / ${getRank(player.ovr)}ランク / -${SCOUT_COST}pt）`);
+      state.candidates[slotKey] = shuffled.slice(0, Math.min(3, shuffled.length));
+      addLog(`${slot.label}枠の候補を${state.candidates[slotKey].length}人スカウトしました（-${SCOUT_COST}pt）。`);
       render();
     }
 
-    function calcTeamPower() {
-      const squad = getSquad();
-      if (squad.length === 0) return 0;
-      const average = squad.reduce((sum, player) => sum + player.ovr, 0) / squad.length;
-      return Math.round(average * 10) / 10;
+    function selectCandidate(slotKey, playerId) {
+      const slot = FORMATION.find(item => item.key === slotKey);
+      const player = state.candidates[slotKey]?.find(candidate => candidate.id === playerId);
+      const alreadySelected = getSquad().some(selected => selected.id === playerId);
+      if (!slot || !player || alreadySelected || state.phase !== "scout" || state.slots[slotKey]) return;
+      state.slots[slotKey] = player;
+      delete state.candidates[slotKey];
+      addLog(`${player.name}を${slot.label}に選出！ ${player.ovr}・${getRank(player.ovr)}ランク`);
+      if (player.ovr >= 90) {
+        addLog(`✨ ${player.name}のスター選手演出！`);
+        if ("vibrate" in navigator) navigator.vibrate(120);
+      }
+      render();
     }
-
-    const TOURNAMENT_STAGES = [
-      { name: "GS 第1戦", oppName: "アウロラ連合", oppPower: 76, isKnockout: false },
-      { name: "GS 第2戦", oppName: "ヴェルタ王国", oppPower: 82, isKnockout: false },
-      { name: "GS 第3戦", oppName: "ノルディカ共和国", oppPower: 86, isKnockout: false },
-      { name: "決勝トーナメント 1回戦", oppName: "エクシア連邦", oppPower: 83, isKnockout: true },
-      { name: "準々決勝", oppName: "リオネル帝国", oppPower: 85, isKnockout: true },
-      { name: "準決勝", oppName: "セレスト共同体", oppPower: 88, isKnockout: true },
-      { name: "決勝", oppName: "アルカディア王国", oppPower: 89, isKnockout: true }
-    ];
 
     function startTournament() {
-      if (getSquad().length !== TARGET_COUNT) return;
+      if (getSquad().length !== TARGET_COUNT || state.phase !== "scout") return;
       state.phase = "tournament";
       state.stageIndex = 0;
       state.gsPoints = 0;
       state.gsGoalDiff = 0;
-      addLog("🏆 4-3-3の11人が決定！架空チームとして大会開幕です！");
+      addLog("11人が決定！4-3-3で架空大会に挑みます！");
       render();
     }
 
-    function simulateMatch() {
-      const stage = TOURNAMENT_STAGES[state.stageIndex];
-      const myPower = calcTeamPower();
-      const diff = (myPower - stage.oppPower) / 6;
-      const myExpected = Math.max(0.4, 1.4 + diff + (Math.random() - 0.5) * 1.1);
-      const oppExpected = Math.max(0.4, 1.4 - diff + (Math.random() - 0.5) * 1.1);
-
-      let myGoals = Math.max(0, Math.round(myExpected + (Math.random() - 0.5) * 1.4));
-      let oppGoals = Math.max(0, Math.round(oppExpected + (Math.random() - 0.5) * 1.4));
-
-      let pkNote = "";
-      if (stage.isKnockout && myGoals === oppGoals) {
-        if (Math.random() < 0.52 + diff * 0.08) {
-          myGoals += 1;
-          pkNote = "（PK戦勝利！）";
-        } else {
-          oppGoals += 1;
-          pkNote = "（PK戦敗退…）";
-        }
+    function chooseScorers(goals, ownTeam) {
+      if (goals === 0) return [];
+      const roster = ownTeam
+        ? [...getSquad().filter(player => player.pos === "FW"), ...getSquad().filter(player => player.pos === "MF")]
+        : ["ルミナ", "セレク", "ノヴァ", "フィオ", "カイロ", "ミレイ", "ゼファ"];
+      const scorers = [];
+      for (let index = 0; index < goals; index++) {
+        const scorer = roster[Math.floor(Math.random() * roster.length)];
+        scorers.push(ownTeam ? scorer.name : scorer);
       }
+      return scorers;
+    }
 
-      addLog(`⚽ ${stage.name} vs ${stage.oppName}：架空チーム ${myGoals} - ${oppGoals} ${stage.oppName}${pkNote}`);
+    function simulateMatch() {
+      if (state.phase !== "tournament") return;
+      const stage = TOURNAMENT_STAGES[state.stageIndex];
+      if (!stage) return;
+      const difference = (calcTeamPower() - stage.oppPower) / 6;
+      const expectedFor = Math.max(.4, 1.4 + difference + (Math.random() - .5) * 1.1);
+      const expectedAgainst = Math.max(.4, 1.4 - difference + (Math.random() - .5) * 1.1);
+      const myGoals = Math.max(0, Math.round(expectedFor + (Math.random() - .5) * 1.4));
+      const oppGoals = Math.max(0, Math.round(expectedAgainst + (Math.random() - .5) * 1.4));
+      let penalty = "";
+      let won = myGoals > oppGoals;
+      if (stage.isKnockout && myGoals === oppGoals) {
+        won = Math.random() < Math.max(.12, Math.min(.88, .52 + difference * .08));
+        penalty = won ? "PK 5-4" : "PK 3-5";
+      }
+      const match = {
+        stage: stage.name,
+        opponent: stage.oppName,
+        myGoals,
+        oppGoals,
+        won: stage.isKnockout ? won : myGoals > oppGoals,
+        drawn: !stage.isKnockout && myGoals === oppGoals,
+        penalty,
+        scorers: chooseScorers(myGoals, true),
+        opponentScorers: chooseScorers(oppGoals, false)
+      };
+      state.lastMatch = match;
+      state.history.unshift(match);
+      const scoreText = `${myGoals} - ${oppGoals}${penalty ? ` (${penalty})` : ""}`;
+      addLog(`試合結果：${stage.name} vs ${stage.oppName} ${scoreText} ／ 得点者：${match.scorers.length ? match.scorers.join("、") : "なし"}`);
 
       if (!stage.isKnockout) {
-        state.gsGoalDiff += (myGoals - oppGoals);
+        state.gsGoalDiff += myGoals - oppGoals;
         if (myGoals > oppGoals) state.gsPoints += 3;
         else if (myGoals === oppGoals) state.gsPoints += 1;
-
         if (state.stageIndex < 2) {
           state.stageIndex++;
         } else {
           const passed = state.gsPoints >= 4 || (state.gsPoints === 3 && state.gsGoalDiff >= 0);
-          addLog(`📊 GS結果：勝点 ${state.gsPoints} / 得失点差 ${state.gsGoalDiff >= 0 ? "+" : ""}${state.gsGoalDiff}`);
+          addLog(`グループステージ勝点 ${state.gsPoints} ／ 得失点差 ${state.gsGoalDiff >= 0 ? "+" : ""}${state.gsGoalDiff}`);
           if (passed) {
-            addLog("🎉 グループステージ突破！決勝トーナメントへ進みます！");
+            addLog("グループステージ突破！決勝トーナメントへ！");
             state.stageIndex++;
           } else {
             state.phase = "result";
             state.wonAll = false;
             state.defeatedStage = "グループステージ敗退";
-            addLog("💀 グループステージ敗退…スカウトからやり直しです！");
           }
         }
-      } else if (myGoals > oppGoals) {
+      } else if (won) {
         if (state.stageIndex === TOURNAMENT_STAGES.length - 1) {
           state.phase = "result";
           state.wonAll = true;
-          addLog("👑 おめでとうございます！！架空大会優勝達成！！");
+          addLog("おめでとうございます！架空大会優勝！");
         } else {
-          addLog(`🔥 ${stage.name} 勝利！次のステージへ！`);
           state.stageIndex++;
+          addLog("勝利！次のラウンドへ進出！");
         }
       } else {
         state.phase = "result";
         state.wonAll = false;
-        state.defeatedStage = `${stage.name}（vs ${stage.oppName}）で敗退`;
-        addLog(`💀 ${stage.name} で敗退…スカウトからやり直しです！`);
+        state.defeatedStage = `${stage.name}（vs ${stage.oppName}）`;
       }
-
       render();
     }
 
@@ -392,125 +515,152 @@
       const squad = getSquad();
       const counts = { GK: 0, DF: 0, MF: 0, FW: 0 };
       squad.forEach(player => counts[player.pos]++);
+      const power = squad.length ? calcTeamPower() : "-";
+      const rank = squad.length ? `<span class="rank rank-${getRank(calcTeamPower())}">${getRank(calcTeamPower())}</span>` : "";
       document.getElementById("statusBar").innerHTML = `
-        <div>残りpt：${state.points}pt</div>
-        <div>獲得人数：${squad.length} / ${TARGET_COUNT}人</div>
-        <div>チーム総合力：${squad.length > 0 ? calcTeamPower() : "-"}</div>
-        <div>フォーメーション：4-3-3（GK ${counts.GK} / DF ${counts.DF} / MF ${counts.MF} / FW ${counts.FW}）</div>
+        <div class="stat"><span class="stat-label">スカウト資金</span><span class="stat-value">${state.points}<small> pt</small></span></div>
+        <div class="stat"><span class="stat-label">チーム総合力</span><span class="stat-value">${power} ${rank}</span></div>
+        <div class="stat"><span class="stat-label">編成状況</span><span class="stat-value">${squad.length} / ${TARGET_COUNT}人</span></div>
+        <div class="stat"><span class="stat-label">フォーメーション</span><span class="stat-value">4-3-3 · ${counts.GK}-${counts.DF}-${counts.MF}-${counts.FW}</span></div>
+      `;
+    }
+
+    function renderPlayerCard(player, slot, candidate) {
+      const rank = getRank(player.ovr);
+      const strong = player.ovr >= 90;
+      return `
+        <article class="candidate-card ${strong ? "strong-pick" : ""}">
+          <div class="slot-topline"><span class="pos ${player.pos}">${slot.label}</span><span class="rank rank-${rank}">${rank}</span></div>
+          <div class="name">${player.name}</div>
+          <div class="meta">出身：${player.hometown} · 総合力 ${player.ovr}</div>
+          <div class="attributes">${player.stats.map(stat => `<span class="attribute">${stat.label} ${stat.value}</span>`).join("")}</div>
+          <p class="ability"><strong>固有能力</strong>：${player.ability}</p>
+          <button class="choose" onclick="selectCandidate('${slot.key}', '${player.id}')">この選手を選ぶ</button>
+        </article>
       `;
     }
 
     function renderSlot(slot) {
       const player = state.slots[slot.key];
-      if (!player) {
+      if (player) {
+        const rank = getRank(player.ovr);
         return `
-          <div class="slot-card empty">
-            <span class="pos ${slot.pos}">${slot.label}</span>
-            <div class="name">未スカウト</div>
-            <button onclick="scoutSlot('${slot.key}')"
-              ${state.points < SCOUT_COST ? "disabled" : ""}>
-              ガチャを引く（${SCOUT_COST}pt）
-            </button>
-          </div>
+          <article class="slot-card ${player.ovr >= 90 ? "strong-pick" : ""}">
+            <div class="slot-topline"><span class="pos ${player.pos}">${slot.label}</span><span class="rank rank-${rank}">${rank}</span></div>
+            <div class="name">${player.name}</div>
+            <div class="meta">出身：${player.hometown} · 総合力 ${player.ovr}</div>
+            <div class="attributes">${player.stats.map(stat => `<span class="attribute">${stat.label} ${stat.value}</span>`).join("")}</div>
+            <p class="ability"><strong>固有能力</strong>：${player.ability}</p>
+          </article>
         `;
       }
-
-      const rank = getRank(player.ovr);
+      const selectedIds = new Set(getSquad().map(selected => selected.id));
+      const candidates = (state.candidates[slot.key] || []).filter(candidate => !selectedIds.has(candidate.id));
       return `
-        <div class="slot-card">
-          <span class="pos ${player.pos}">${slot.label}</span>
-          <div class="name">${player.name}</div>
-          <div class="meta">総合力：<strong>${player.ovr}</strong>
-            <span class="rank rank-${rank}">${rank}</span>
-          </div>
-          <button class="btn-secondary" onclick="scoutSlot('${slot.key}')"
-            ${state.points < SCOUT_COST ? "disabled" : ""}>
-            再ガチャ（${SCOUT_COST}pt）
-          </button>
-        </div>
+        <article class="slot-card empty">
+          <div class="slot-topline"><span class="pos ${slot.pos}">${slot.label}</span><span class="meta">未編成</span></div>
+          ${candidates.length ? `
+            <div class="hint" style="margin-top:8px">候補から1人選択</div>
+            <div class="candidate-grid">${candidates.map(player => renderPlayerCard(player, slot, true)).join("")}</div>
+            <div class="draw-row"><p class="hint">選ぶとこの枠に登録されます。</p><button class="btn-quiet" onclick="drawCandidates('${slot.key}')" ${state.points < SCOUT_COST ? "disabled" : ""}>候補を引き直す · ${SCOUT_COST}pt</button></div>
+          ` : `
+            <div class="name">選手を探そう</div>
+            <p class="hint">同ポジションの候補3人から選べます。</p>
+            <button onclick="drawCandidates('${slot.key}')" ${state.points < SCOUT_COST ? "disabled" : ""}>候補を引く · ${SCOUT_COST}pt</button>
+          `}
+        </article>
       `;
     }
 
     function renderFormation() {
       const groups = [
-        { pos: "GK", title: "GK（1人）" },
-        { pos: "DF", title: "DF（4人）" },
-        { pos: "MF", title: "MF（3人）" },
-        { pos: "FW", title: "FW（3人）" }
+        { pos: "GK", title: "ゴールキーパー", count: 1 },
+        { pos: "DF", title: "ディフェンダー", count: 4 },
+        { pos: "MF", title: "ミッドフィールダー", count: 3 },
+        { pos: "FW", title: "フォワード", count: 3 }
       ];
+      return `<div class="formation-grid">${groups.map(group => `
+        <section class="position-group">
+          <h3>${group.title}<span>${group.count}人</span></h3>
+          <div class="slot-list">${FORMATION.filter(slot => slot.pos === group.pos).map(renderSlot).join("")}</div>
+        </section>
+      `).join("")}</div>`;
+    }
+
+    function renderSquadPanel() {
+      const squad = getSquad();
+      if (!squad.length) return "";
+      const chips = FORMATION.map((slot, index) => {
+        const player = state.slots[slot.key];
+        if (!player) return `<div class="squad-chip"><span class="pos ${slot.pos}">${slot.label}</span><div class="meta">未編成</div></div>`;
+        return `<div class="squad-chip"><span class="pos ${player.pos}">${slot.label}</span><div class="name">${player.name}</div><div class="meta">${player.ovr} · ${getRank(player.ovr)}</div></div>`;
+      }).join("");
+      return `<section class="panel"><div class="section-heading"><h2>4-3-3 チーム編成</h2><span class="meta">総合力 ${calcTeamPower()} · ${getRank(calcTeamPower())}</span></div><div class="team-grid">${chips}</div></section>`;
+    }
+
+    function renderMatchSummary(match) {
+      if (!match) return "";
       return `
-        <div class="formation-grid">
-          ${groups.map(group => `
-            <div class="position-group">
-              <h3>${group.title}</h3>
-              <div class="slot-list">
-                ${FORMATION.filter(slot => slot.pos === group.pos)
-                  .map(slot => renderSlot(slot)).join("")}
-              </div>
-            </div>
-          `).join("")}
+        <div class="match-summary">
+          <div class="meta">${match.stage} · 対戦相手：${match.opponent}</div>
+          <div class="match-score"><span class="${match.won ? "won" : match.drawn ? "" : "lost"}">架空チーム ${match.myGoals} - ${match.oppGoals} ${match.opponent}</span>${match.penalty ? `<small>（${match.penalty}）</small>` : ""}</div>
+          <div class="result-label ${match.won ? "" : match.drawn ? "" : "lost"}">${match.won ? "勝利" : match.drawn ? "引き分け" : "敗北"}</div>
+          <div class="meta">得点者：${match.scorers.length ? match.scorers.join("、") : "なし"} ／ 相手：${match.opponentScorers.length ? match.opponentScorers.join("、") : "なし"}</div>
         </div>
       `;
+    }
+
+    function renderHistory() {
+      if (!state.history.length) return "";
+      return `<section class="panel"><div class="section-heading"><h2>大会スコア</h2><span class="meta">${state.history.length}試合</span></div><ul class="history-list">${state.history.map(match => `
+        <li class="history-item"><strong>${match.stage}</strong> · ${match.myGoals} - ${match.oppGoals}${match.penalty ? ` (${match.penalty})` : ""} · 得点者：${match.scorers.join("、") || "なし"}</li>
+      `).join("")}</ul></section>`;
     }
 
     function render() {
       renderStatusBar();
       const app = document.getElementById("app");
-
+      const squadCount = getSquad().length;
       if (state.phase === "scout") {
-        const squadCount = getSquad().length;
         app.innerHTML = `
-          <div class="panel">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-              <strong>ポジション別スカウト（4-3-3）</strong>
-              <button onclick="startTournament()" ${squadCount !== TARGET_COUNT ? "disabled" : ""}>
-                試合開始！（11人揃ったら）
-              </button>
+          <section class="panel">
+            <div class="panel-heading">
+              <div><h2>ポジション別スカウト</h2><div class="hint">候補を見比べて、4-3-3の11枠を編成しよう。</div></div>
+              <button onclick="startTournament()" ${squadCount !== TARGET_COUNT ? "disabled" : ""}>11人で試合開始 →</button>
             </div>
-            <div class="rank-guide">
-              ランク：40-49 D ／ 50-59 C ／ 60-69 B ／ 70-79 A ／ 80-89 S ／ 90-100 SS
-            </div>
+            <div class="progress-track" role="progressbar" aria-label="チーム編成" aria-valuenow="${squadCount}" aria-valuemin="0" aria-valuemax="${TARGET_COUNT}"><div class="progress-fill" style="width:${squadCount / TARGET_COUNT * 100}%"></div></div>
+            <p class="rank-guide">ランク：40–49 D ／ 50–59 C ／ 60–69 B ／ 70–79 A ／ 80–89 S ／ 90–100 SS（境界値は上位ランク）</p>
+            <div class="hint">1枠の候補スカウトは${SCOUT_COST}pt。選手を選ぶまで枠の候補を引き直せます。</div>
             ${renderFormation()}
-          </div>
+          </section>
         `;
       } else if (state.phase === "tournament") {
         const stage = TOURNAMENT_STAGES[state.stageIndex];
         app.innerHTML = `
-          <div class="panel">
-            <h2 style="margin-top:0;">${stage.name}</h2>
-            <p>対戦相手：<strong>${stage.oppName}</strong>（相手戦力：${stage.oppPower}）</p>
-            ${!stage.isKnockout ? `<p style="color:#94a3b8;">現在GS成績：勝点 ${state.gsPoints} ／ 得失点差 ${state.gsGoalDiff >= 0 ? "+" : ""}${state.gsGoalDiff}</p>` : ""}
-            <button onclick="simulateMatch()">キックオフ！（試合を進める）</button>
-          </div>
+          <section class="panel">
+            <div class="eyebrow">Tournament · ${state.stageIndex + 1} / ${TOURNAMENT_STAGES.length}</div>
+            <h2>${stage.name}</h2>
+            <p>対戦相手：<strong>${stage.oppName}</strong>（相手戦力 ${stage.oppPower}）</p>
+            ${!stage.isKnockout ? `<p class="hint">グループ成績：勝点 ${state.gsPoints} ／ 得失点差 ${state.gsGoalDiff >= 0 ? "+" : ""}${state.gsGoalDiff}</p>` : ""}
+            ${renderMatchSummary(state.lastMatch)}
+            <button onclick="simulateMatch()">キックオフ · 試合を進める</button>
+          </section>
+          ${renderHistory()}
           ${renderSquadPanel()}
         `;
-      } else if (state.phase === "result") {
+      } else {
         app.innerHTML = `
-          <div class="panel">
-            <h2 style="margin-top:0; color:${state.wonAll ? "#facc15" : "#fb7185"};">
-              ${state.wonAll ? "🏆 架空大会優勝！！" : "❌ 敗退：" + state.defeatedStage}
-            </h2>
-            <p>${state.wonAll ? "架空の最強11人で大会の頂点に立ちました！" : "負けたのでリセットして、もう一度スカウトからやり直しましょう。"}</p>
-            <button class="btn-danger" onclick="resetGame()">リセットしてスカウトからやり直す</button>
-          </div>
+          <section class="panel">
+            <div class="eyebrow">Tournament result</div>
+            <h2>${state.wonAll ? "🏆 架空大会優勝！" : `敗退：${state.defeatedStage}`}</h2>
+            <p>${state.wonAll ? "架空の11人で大会の頂点に立ちました！" : "大会終了。スカウトからもう一度挑戦できます。"}</p>
+            ${renderMatchSummary(state.lastMatch)}
+            <button class="btn-danger" onclick="resetGame()">新しいチームで再挑戦</button>
+          </section>
+          ${renderHistory()}
           ${renderSquadPanel()}
         `;
       }
-    }
-
-    function renderSquadPanel() {
-      const squad = getSquad();
-      if (squad.length === 0) return "";
-      const chips = squad.map(player => {
-        const rank = getRank(player.ovr);
-        return `<div class="squad-chip"><span class="pos ${player.pos}">${player.pos}</span> ${player.name} (${player.ovr}・${rank})</div>`;
-      }).join("");
-      return `
-        <div class="panel">
-          <strong>現在の架空チーム（${squad.length}/${TARGET_COUNT}・4-3-3）</strong>
-          <div class="squad-list">${chips}</div>
-        </div>
-      `;
     }
 
     resetGame();
