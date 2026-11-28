@@ -75,35 +75,99 @@
     .panel-heading h2, .section-heading h2 { margin: 0; font-size: 1.12rem; }
     .section-heading { margin: 22px 0 10px; }
     .hint, .rank-guide { color: var(--muted); font-size: .82rem; }
-    .formation-grid {
+    .pitch {
+      position: relative;
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
-      margin-top: 15px;
+      gap: 16px;
+      margin-top: 16px;
+      padding: 22px clamp(8px, 3vw, 28px);
+      overflow: visible;
+      border: 2px solid #d5e7c7;
+      border-radius: 18px;
+      background:
+        radial-gradient(ellipse at center, transparent 0 54px, #d5e7c766 55px 57px, transparent 58px),
+        linear-gradient(90deg, transparent calc(50% - 1px), #d5e7c766 calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
+        repeating-linear-gradient(0deg, #267347 0 68px, #2d8050 68px 136px);
+      box-shadow: inset 0 0 35px #06190c66;
     }
-    .position-group {
-      min-width: 0;
-      padding: 11px;
-      border: 1px solid #28434d;
-      border-radius: 13px;
-      background: #0c1a23;
+    .pitch::before {
+      position: absolute;
+      inset: 50% 0 auto;
+      border-top: 1px solid #d5e7c766;
+      content: "";
     }
-    .position-group h3 {
+    .pitch-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
+    .pitch-row.three { width: 76%; margin-inline: auto; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .pitch-row.goalkeeper { width: 30%; min-width: 100px; margin-inline: auto; grid-template-columns: 1fr; }
+    .pitch-slot {
+      position: relative;
+      z-index: 1;
       display: flex;
-      justify-content: space-between;
-      margin: 0 0 10px;
-      font-size: .95rem;
-    }
-    .position-group h3 span { color: var(--muted); font-size: .78rem; font-weight: 500; }
-    .slot-list { display: grid; gap: 10px; }
-    .slot-card {
       min-width: 0;
-      padding: 11px;
-      border: 1px solid #29414a;
-      border-radius: 11px;
-      background: var(--panel);
+      min-height: 108px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 7px 5px;
+      border: 1px solid #ffffff55;
+      border-radius: 12px;
+      background: #0b2117d9;
+      box-shadow: 0 5px 12px #07170e66;
+      text-align: center;
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
     }
-    .slot-card.empty { border-style: dashed; }
+    .pitch-slot.is-active {
+      z-index: 3;
+      transform: translateY(-9px) scale(1.055);
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px #ffd16677, 0 11px 26px #07170ecc, 0 0 25px #ffd16677;
+    }
+    .pitch-slot.is-active::before {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      padding: 1px 7px;
+      transform: translateX(-50%);
+      border-radius: 99px;
+      background: var(--gold);
+      color: #2b2616;
+      content: "SCOUT";
+      font-size: .56rem;
+      font-weight: 900;
+      letter-spacing: .1em;
+    }
+    .pitch-slot .player-portrait { width: 42px; height: 42px; flex-basis: 42px; border-width: 1px; }
+    .pitch-slot .pos { min-height: 18px; padding: 1px 6px; font-size: .58rem; }
+    .pitch-name { max-width: 100%; overflow-wrap: anywhere; font-size: .7rem; font-weight: 850; line-height: 1.15; }
+    .pitch-meta { color: #d3e2d9; font-size: .62rem; }
+    .pitch-empty {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border: 1px dashed #e2efdeaa;
+      border-radius: 50%;
+      color: #e2efde;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+    .pitch-slot button { width: 100%; padding: 4px 3px; border-radius: 6px; font-size: .64rem; }
+    .pitch-held { color: var(--gold); font-size: .6rem; font-weight: 800; }
+    .scout-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; margin-top: 16px; }
+    .scout-result { min-width: 0; padding: 11px; border: 1px solid #36545b; border-radius: 12px; background: #0b1c23eF; }
+    .scout-result.is-active { border-color: var(--gold); box-shadow: 0 0 18px #ffd16644; }
+    .scout-result h3 { margin: 0; font-size: .9rem; }
+    .scout-result .candidate-grid { grid-template-columns: 1fr; }
+    .draw-reason { min-height: 1.4em; margin: 0; color: #ffd98a; font-size: .74rem; }
+    .selected-details { margin-top: 15px; border: 1px solid #28434d; border-radius: 11px; background: #0c1a23; }
+    .selected-details summary { padding: 10px 12px; color: var(--lime); cursor: pointer; font-size: .84rem; font-weight: 800; }
+    .selected-detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; padding: 0 10px 10px; }
+    .selected-detail-card { padding: 9px; border: 1px solid #29414a; border-radius: 9px; background: var(--panel); }
+    .selected-detail-card .player-card-heading { margin: 7px 0; }
+    .selected-detail-card .player-portrait { width: 58px; height: 58px; flex-basis: 58px; }
+    .selected-detail-card .attributes { margin: 6px 0; }
+    .selected-detail-card .ability { margin-top: 5px; }
     .slot-topline { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .pos {
       display: inline-flex;
@@ -270,12 +334,21 @@
       100% { box-shadow: 0 0 14px #f7d96b35, inset 0 0 8px #f7d96b10; }
     }
     @media (max-width: 800px) {
-      .formation-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .status-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 480px) {
       body { padding: 18px 12px 32px; }
-      .formation-grid { grid-template-columns: 1fr; }
+      .pitch { gap: 12px; padding: 18px 6px; }
+      .pitch-row { gap: 5px; }
+      .pitch-row.three { width: 80%; }
+      .pitch-slot { min-height: 96px; padding: 5px 3px; }
+      .pitch-slot .player-portrait { width: 34px; height: 34px; flex-basis: 34px; }
+      .pitch-name { font-size: .6rem; }
+      .pitch-meta { font-size: .56rem; }
+      .pitch-slot button { font-size: .58rem; }
+      .pitch-row.goalkeeper { min-width: 86px; }
+      .scout-results { grid-template-columns: 1fr; }
+      .selected-detail-grid { grid-template-columns: 1fr; }
       .team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .panel-heading, .section-heading { align-items: flex-start; }
       .panel-heading { flex-direction: column; }
@@ -391,16 +464,20 @@
 
     function renderPlayerPortrait(player, compact = false) {
       const seed = Array.from(player.id).reduce((total, character) => total + character.charCodeAt(0), 0);
-      const skinTones = ["#ffd1ad", "#e7b08b", "#c88769", "#f3d0b2"];
-      const hairColors = ["#24313e", "#563b38", "#b64f38", "#e0ad42", "#526d83", "#342c4d"];
-      const eyeColors = ["#58d4cf", "#5d9fed", "#bb7ae2", "#bf9142", "#73c47c"];
+      const skinTones = ["#ffd1ad", "#e7b08b", "#c88769", "#f3d0b2", "#bd8065", "#f2c5a5"];
+      const hairColors = ["#24313e", "#563b38", "#b64f38", "#e0ad42", "#526d83", "#342c4d", "#293b2f", "#9d3f63"];
+      const eyeColors = ["#58d4cf", "#5d9fed", "#bb7ae2", "#bf9142", "#73c47c", "#e16f87"];
       const jerseyColors = { GK: "#d4a828", DF: "#4b8cb9", MF: "#43ae86", FW: "#d15f68" };
       const trimColors = { GK: "#fff0a6", DF: "#b7e5ff", MF: "#c5ffe1", FW: "#ffd1d5" };
       const hairstyles = [
         ["M29 58 Q20 39 29 23 L22 14 L42 21 L45 7 L61 19 L75 7 L77 21 L99 14 L86 34 Q92 47 83 62 L75 49 Q66 41 58 42 Q47 48 39 41 Z", "M29 46 Q31 18 58 17 Q82 17 89 43 L74 37 L63 47 L52 34 L41 45 Z"],
         ["M28 59 Q21 39 31 22 Q44 7 67 13 Q91 18 89 43 L82 60 L75 47 Q68 40 58 41 Q43 43 35 59 Z", "M31 40 Q39 15 65 19 Q80 20 89 39 Q75 34 65 30 Q53 41 37 44 Z"],
         ["M27 59 Q20 34 34 17 Q49 4 71 13 Q91 23 84 57 L78 75 L72 48 Q65 39 57 41 Q45 44 37 60 Z", "M29 39 Q31 13 59 14 Q83 14 88 39 L73 34 L61 43 L51 31 L39 41 Z"],
-        ["M27 56 Q19 34 33 16 Q49 3 72 12 Q94 21 87 57 L86 84 L75 72 L72 48 Q65 39 56 41 Q43 44 36 59 Z", "M29 40 Q34 13 61 15 Q82 15 88 39 L73 33 L62 44 L52 31 L39 42 Z"]
+        ["M27 56 Q19 34 33 16 Q49 3 72 12 Q94 21 87 57 L86 84 L75 72 L72 48 Q65 39 56 41 Q43 44 36 59 Z", "M29 40 Q34 13 61 15 Q82 15 88 39 L73 33 L62 44 L52 31 L39 42 Z"],
+        ["M27 57 Q19 35 34 17 Q49 4 72 13 Q91 22 88 48 L81 58 L75 44 Q63 36 53 40 Q39 43 33 60 Z", "M28 42 Q34 18 57 17 Q77 16 89 34 L78 31 L67 37 L56 28 L47 39 L37 36 Z"],
+        ["M27 61 Q20 39 32 19 Q45 2 69 11 Q93 20 90 44 L83 68 L78 47 Q65 38 55 42 Q43 45 36 63 Z", "M29 38 Q41 9 67 15 Q82 18 90 38 L76 32 L66 42 L54 30 L43 42 Z"],
+        ["M28 59 Q18 37 30 20 Q46 2 72 12 Q96 23 86 55 L81 76 L75 48 Q64 39 54 42 Q42 45 35 61 Z", "M28 39 Q35 14 58 15 Q81 15 90 37 L78 34 L67 29 L57 42 L48 31 L37 43 Z"],
+        ["M27 58 Q20 37 33 17 Q48 4 70 11 Q94 18 89 44 L79 61 L75 45 Q63 37 55 42 Q42 44 34 61 Z", "M29 41 Q33 12 61 15 Q83 16 89 40 L75 36 L64 44 L54 32 L42 43 Z"]
       ];
       const [backHair, fringe] = hairstyles[seed % hairstyles.length];
       const skin = skinTones[seed % skinTones.length];
@@ -408,34 +485,55 @@
       const eye = eyeColors[seed % eyeColors.length];
       const jersey = jerseyColors[player.pos];
       const trim = trimColors[player.pos];
-      const hairAccessory = seed % 4 === 0
-        ? `<path d="M31 36 Q53 20 83 35" fill="none" stroke="${trim}" stroke-width="3" opacity=".9"></path>`
-        : "";
+      const portraitId = `portrait-${player.id}`;
+      const hairAccessory = seed % 3 === 0
+        ? `<path d="M31 36 Q53 20 83 35" fill="none" stroke="${trim}" stroke-width="3.5" opacity=".95"></path>`
+        : seed % 3 === 1
+          ? `<path d="M71 29 L80 38" stroke="${trim}" stroke-width="4" stroke-linecap="round"></path><circle cx="80" cy="39" r="2.5" fill="#fff"></circle>`
+          : `<path d="M34 34 Q54 19 82 32" fill="none" stroke="#fff" stroke-width="1.5" opacity=".65"></path>`;
+      const jerseyPattern = seed % 3 === 0
+        ? `<path d="M27 116 L43 99 M36 128 L56 105 M79 100 L96 117" stroke="${trim}" stroke-width="3" opacity=".48"></path>`
+        : seed % 3 === 1
+          ? `<path d="M24 119 Q60 108 96 119" fill="none" stroke="${trim}" stroke-width="3" opacity=".55"></path>`
+          : `<path d="M34 108 L44 132 M86 108 L76 132" stroke="${trim}" stroke-width="4" opacity=".45"></path>`;
+      const cheekMark = seed % 4 === 0
+        ? `<path d="M73 72 L83 67" stroke="${trim}" stroke-width="2.5" stroke-linecap="round"></path>`
+        : seed % 4 === 1
+          ? `<path d="M36 72 L45 76" stroke="${trim}" stroke-width="2.5" stroke-linecap="round"></path>`
+          : "";
       return `
         <svg class="player-portrait${compact ? " compact" : ""}" viewBox="0 0 120 132" role="img" aria-label="${player.name}のアニメ風ポートレート">
-          <circle cx="60" cy="60" r="58" fill="#183039"></circle>
-          <circle cx="60" cy="60" r="51" fill="#23454c"></circle>
-          <path d="M5 99 Q31 81 53 96 M115 34 Q93 17 77 22" fill="none" stroke="${trim}" stroke-width="2" opacity=".42"></path>
-          <path d="M16 132 Q18 102 42 91 L60 99 L78 91 Q102 102 104 132 Z" fill="${jersey}"></path>
+          <defs>
+            <linearGradient id="${portraitId}-bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${trim}"></stop><stop offset="1" stop-color="#183039"></stop></linearGradient>
+            <linearGradient id="${portraitId}-shirt" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${trim}"></stop><stop offset=".35" stop-color="${jersey}"></stop><stop offset="1" stop-color="#14242c"></stop></linearGradient>
+            <radialGradient id="${portraitId}-face" cx=".35" cy=".25"><stop stop-color="#fff" stop-opacity=".3"></stop><stop offset="1" stop-color="${skin}"></stop></radialGradient>
+          </defs>
+          <circle cx="60" cy="60" r="58" fill="#11242b"></circle>
+          <circle cx="60" cy="60" r="53" fill="url(#${portraitId}-bg)"></circle>
+          <path d="M5 99 Q31 81 53 96 M115 34 Q93 17 77 22 M12 47 L27 52 M99 82 L113 77" fill="none" stroke="${trim}" stroke-width="2" opacity=".62"></path>
+          <path d="M16 132 Q18 102 42 91 L60 99 L78 91 Q102 102 104 132 Z" fill="url(#${portraitId}-shirt)"></path>
+          ${jerseyPattern}
           <path d="M42 95 L51 105 L60 100 L69 105 L78 95" fill="none" stroke="${trim}" stroke-width="4"></path>
           <path d="M53 109 L60 105 L67 109 L65 118 Q60 122 55 118 Z" fill="${trim}" opacity=".95"></path>
           <path d="${backHair}" fill="${hair}"></path>
           <path d="M36 67 Q31 59 34 52 M84 67 Q89 59 86 52" fill="none" stroke="${skin}" stroke-width="8" stroke-linecap="round"></path>
           <path d="M45 77 L47 95 L73 95 L75 77 Z" fill="${skin}"></path>
-          <path d="M39 39 Q43 28 60 28 Q78 28 82 42 L78 72 Q73 88 60 91 Q47 88 42 72 Z" fill="${skin}"></path>
+          <path d="M39 39 Q43 28 60 28 Q78 28 82 42 L78 72 Q73 88 60 91 Q47 88 42 72 Z" fill="url(#${portraitId}-face)"></path>
           <path d="${fringe}" fill="${hair}"></path>
           <path d="M35 55 Q43 48 53 55 Q46 64 37 59 Z M67 55 Q77 48 85 55 L83 59 Q74 64 67 55 Z" fill="#f8f6f1"></path>
           <ellipse cx="45" cy="56" rx="4.3" ry="6" fill="${eye}"></ellipse>
           <ellipse cx="75" cy="56" rx="4.3" ry="6" fill="${eye}"></ellipse>
           <ellipse cx="46" cy="57" rx="2" ry="3.3" fill="#1c2933"></ellipse>
           <ellipse cx="74" cy="57" rx="2" ry="3.3" fill="#1c2933"></ellipse>
+          <path d="M44 57 Q45 61 47 57 M74 57 Q75 61 77 57" fill="none" stroke="${trim}" stroke-width="1.3"></path>
           <circle cx="47" cy="54" r="1.5" fill="#fff"></circle>
           <circle cx="75" cy="54" r="1.5" fill="#fff"></circle>
           <path d="M35 51 Q44 45 54 50 M66 50 Q77 45 85 51" fill="none" stroke="${hair}" stroke-width="3" stroke-linecap="round"></path>
           <path d="M60 58 L57 68 L61 69" fill="none" stroke="#ad6b58" stroke-width="1.8" stroke-linecap="round"></path>
-          <path d="M53 76 Q60 80 67 76" fill="none" stroke="#a94f53" stroke-width="2.5" stroke-linecap="round"></path>
+          <path d="M53 76 Q60 ${seed % 2 ? "78" : "83"} 67 76" fill="none" stroke="#a94f53" stroke-width="2.5" stroke-linecap="round"></path>
           <path d="M40 68 Q45 71 49 69 M71 69 Q76 71 80 68" fill="none" stroke="#e78c83" stroke-width="2" opacity=".65"></path>
           <path d="M39 39 L46 33 M52 31 L58 29 M67 30 L74 34" fill="none" stroke="#fff" stroke-width="2" opacity=".28" stroke-linecap="round"></path>
+          ${cheekMark}
           ${hairAccessory}
         </svg>
       `;
@@ -473,6 +571,36 @@
       return FORMATION.map(slot => state.slots[slot.key]).filter(Boolean);
     }
 
+    function getActiveSlotKey() {
+      if (state.activeSlotKey && !state.slots[state.activeSlotKey]) return state.activeSlotKey;
+      const nextPending = FORMATION.find(slot => state.drawnPlayers[slot.key] && !state.slots[slot.key]);
+      return nextPending ? nextPending.key : (FORMATION.find(slot => !state.slots[slot.key]) || {}).key || null;
+    }
+
+    function getAvailableDrawPlayers(slotKey) {
+      const slot = FORMATION.find(item => item.key === slotKey);
+      if (!slot) return [];
+      const usedIds = new Set(state.usedPlayerIds);
+      return PLAYER_POOL_WITH_STATS.filter(player => player.pos === slot.pos && !usedIds.has(player.id));
+    }
+
+    function getDrawBlockReason(slotKey) {
+      const slot = FORMATION.find(item => item.key === slotKey);
+      if (!slot || state.phase !== "scout" || state.slots[slotKey]) return "この枠ではスカウトできません。";
+      if (state.points < SCOUT_COST) return "スカウト資金が不足しています。";
+      const availableCount = getAvailableDrawPlayers(slotKey).length;
+      if (!availableCount) return `${slot.pos}の未使用選手がいません。`;
+
+      const openSlots = FORMATION.filter(item => item.pos === slot.pos && !state.slots[item.key]).length;
+      const pendingCount = FORMATION.filter(item => item.pos === slot.pos && state.drawnPlayers[item.key] && !state.slots[item.key]).length;
+      const pendingAfterDraw = pendingCount + (state.drawnPlayers[slotKey] ? 0 : 1);
+      const fillableSlots = pendingAfterDraw + availableCount - 1;
+      if (fillableSlots < openSlots) {
+        return `引き直すと${slot.pos}の残り${openSlots}枠を埋められなくなるため、引き直しできません。`;
+      }
+      return "";
+    }
+
     function calcTeamPower() {
       const squad = getSquad();
       if (!squad.length) return 0;
@@ -485,6 +613,8 @@
         points: INITIAL_POINTS,
         slots: Object.fromEntries(FORMATION.map(slot => [slot.key, null])),
         drawnPlayers: {},
+        usedPlayerIds: [],
+        activeSlotKey: null,
         stageIndex: 0,
         gsPoints: 0,
         gsGoalDiff: 0,
@@ -500,16 +630,22 @@
 
     function drawPlayer(slotKey) {
       const slot = FORMATION.find(item => item.key === slotKey);
-      if (!slot || state.phase !== "scout" || state.slots[slotKey] || state.points < SCOUT_COST) return;
-      const selectedIds = new Set(getSquad().map(player => player.id));
-      const available = PLAYER_POOL_WITH_STATS.filter(player => player.pos === slot.pos && !selectedIds.has(player.id));
+      const reason = getDrawBlockReason(slotKey);
+      if (reason) {
+        addLog(reason);
+        render();
+        return;
+      }
+      const available = getAvailableDrawPlayers(slotKey);
       if (!available.length) {
         addLog(`${slot.pos}の候補がいません。別のポジションを編成してください。`);
         return;
       }
       const player = chooseWeightedPlayer(available);
       state.points -= SCOUT_COST;
+      state.usedPlayerIds.push(player.id);
       state.drawnPlayers[slotKey] = player;
+      state.activeSlotKey = slotKey;
       addLog(`${slot.label}枠をスカウト：${player.name}（${player.ovr}・${getRank(player.ovr)}ランク / -${SCOUT_COST}pt）`);
       render();
     }
@@ -521,6 +657,8 @@
       if (!slot || !player || player.id !== playerId || alreadySelected || state.phase !== "scout" || state.slots[slotKey]) return;
       state.slots[slotKey] = player;
       delete state.drawnPlayers[slotKey];
+      state.activeSlotKey = null;
+      state.activeSlotKey = getActiveSlotKey();
       addLog(`${player.name}を${slot.label}に選出！ ${player.ovr}・${getRank(player.ovr)}ランク`);
       if (player.ovr >= 90) {
         addLog(`✨ ${player.name}のスター選手演出！`);
@@ -655,54 +793,78 @@
       `;
     }
 
-    function renderSlot(slot) {
-      const player = state.slots[slot.key];
-      if (player) {
-        const rank = getRank(player.ovr);
-        return `
-          <article class="slot-card ${player.ovr >= 90 ? "strong-pick" : ""}">
-            <div class="slot-topline"><span class="pos ${player.pos}">${slot.label}</span><span class="rank rank-${rank}">${rank}</span></div>
-            <div class="player-card-heading">
-              ${renderPlayerPortrait(player, true)}
-              <div class="player-identity"><div class="name">${player.name}</div><div class="meta">出身：${player.hometown} · 総合力 ${player.ovr}</div></div>
-            </div>
-            <div class="attributes">${player.stats.map(stat => `<span class="attribute">${stat.label} ${stat.value}</span>`).join("")}</div>
-            <p class="ability"><strong>固有能力</strong>：${player.ability}</p>
-          </article>
-        `;
-      }
-      const selectedIds = new Set(getSquad().map(selected => selected.id));
-      const drawnPlayer = state.drawnPlayers[slot.key];
-      const candidate = drawnPlayer && !selectedIds.has(drawnPlayer.id) ? drawnPlayer : null;
+    function renderPitchSlot(slot) {
+      const selected = state.slots[slot.key];
+      const candidate = state.drawnPlayers[slot.key];
+      const player = selected || candidate;
+      const active = getActiveSlotKey() === slot.key;
+      const reason = !selected && !candidate ? getDrawBlockReason(slot.key) : "";
       return `
-        <article class="slot-card empty">
-          <div class="slot-topline"><span class="pos ${slot.pos}">${slot.label}</span><span class="meta">未編成</span></div>
-          ${candidate ? `
-            <div class="hint" style="margin-top:8px">今回のガチャ結果</div>
-            <div class="candidate-grid">${renderPlayerCard(candidate, slot)}</div>
-            <div class="draw-row"><p class="hint">選ぶとこの枠に登録されます。</p><button class="btn-quiet" onclick="drawPlayer('${slot.key}')" ${state.points < SCOUT_COST ? "disabled" : ""}>もう一度ガチャを引く · ${SCOUT_COST}pt</button></div>
-          ` : `
-            <div class="name">選手を探そう</div>
-            <p class="hint">1回のガチャで選手を1人スカウトします。</p>
-            <button onclick="drawPlayer('${slot.key}')" ${state.points < SCOUT_COST ? "disabled" : ""}>ガチャを引く · ${SCOUT_COST}pt</button>
-          `}
-        </article>
+        <div class="pitch-slot ${active ? "is-active" : ""} ${candidate ? "has-candidate" : ""}" aria-label="${slot.label} ${selected ? selected.name : candidate ? `${candidate.name} 候補` : "未編成"}">
+          <span class="pos ${slot.pos}">${slot.label}</span>
+          ${player ? renderPlayerPortrait(player, true) : `<div class="pitch-empty" aria-hidden="true">＋</div>`}
+          <div class="pitch-name">${player ? player.name : "スカウト待ち"}</div>
+          <div class="pitch-meta">${player ? `${selected ? "" : "候補 · "}${player.ovr} · ${getRank(player.ovr)}` : "未編成"}</div>
+          ${!selected && !candidate ? `<button onclick="drawPlayer('${slot.key}')" ${reason ? "disabled" : ""} aria-label="${slot.label}のガチャを引く">${state.points >= SCOUT_COST ? "ガチャを引く" : "資金不足"}</button>${reason ? `<p class="draw-reason">${reason}</p>` : ""}` : candidate ? `<span class="pitch-held">候補あり</span>` : ""}
+        </div>
+      `;
+    }
+
+    function renderDrawResults() {
+      const pending = FORMATION.filter(slot => state.drawnPlayers[slot.key] && !state.slots[slot.key]);
+      if (!pending.length) return "";
+      const activeSlotKey = getActiveSlotKey();
+      return `<div class="scout-results">${pending.map(slot => {
+        const player = state.drawnPlayers[slot.key];
+        const reason = getDrawBlockReason(slot.key);
+        return `
+          <section class="scout-result ${activeSlotKey === slot.key ? "is-active" : ""}">
+            <div class="section-heading"><h3>${slot.label}枠 · スカウト結果</h3><span class="meta">${activeSlotKey === slot.key ? "選択中" : "候補"}</span></div>
+            <div class="candidate-grid">${renderPlayerCard(player, slot)}</div>
+            <div class="draw-row">
+              <p class="hint">選ぶとこの枠に登録されます。</p>
+              <button class="btn-quiet" onclick="drawPlayer('${slot.key}')" ${reason ? "disabled" : ""}>もう一度ガチャを引く · ${SCOUT_COST}pt</button>
+            </div>
+            ${reason ? `<p class="draw-reason">${reason}</p>` : ""}
+          </section>
+        `;
+      }).join("")}</div>`;
+    }
+
+    function renderSelectedRosterDetails() {
+      const selectedSlots = FORMATION.filter(slot => state.slots[slot.key]);
+      if (!selectedSlots.length) return "";
+      return `
+        <details class="selected-details">
+          <summary>選出済み選手の能力を見る（${selectedSlots.length}人）</summary>
+          <div class="selected-detail-grid">${selectedSlots.map(slot => {
+            const player = state.slots[slot.key];
+            return `
+              <article class="selected-detail-card">
+                <div class="slot-topline"><span class="pos ${slot.pos}">${slot.label}</span><span class="rank rank-${getRank(player.ovr)}">${getRank(player.ovr)}</span></div>
+                <div class="player-card-heading">${renderPlayerPortrait(player, true)}<div class="player-identity"><div class="name">${player.name}</div><div class="meta">出身：${player.hometown} · 総合力 ${player.ovr}</div></div></div>
+                <div class="attributes">${player.stats.map(stat => `<span class="attribute">${stat.label} ${stat.value}</span>`).join("")}</div>
+                <p class="ability"><strong>固有能力</strong>：${player.ability}</p>
+              </article>
+            `;
+          }).join("")}</div>
+        </details>
       `;
     }
 
     function renderFormation() {
-      const groups = [
-        { pos: "GK", title: "ゴールキーパー", count: 1 },
-        { pos: "DF", title: "ディフェンダー", count: 4 },
-        { pos: "MF", title: "ミッドフィールダー", count: 3 },
-        { pos: "FW", title: "フォワード", count: 3 }
-      ];
-      return `<div class="formation-grid">${groups.map(group => `
-        <section class="position-group">
-          <h3>${group.title}<span>${group.count}人</span></h3>
-          <div class="slot-list">${FORMATION.filter(slot => slot.pos === group.pos).map(renderSlot).join("")}</div>
-        </section>
-      `).join("")}</div>`;
+      const row = (pos, className) => `<div class="pitch-row ${className}">${FORMATION.filter(slot => slot.pos === pos).map(renderPitchSlot).join("")}</div>`;
+      return `
+        <div class="pitch" role="group" aria-label="4-3-3 サッカーグラウンド">
+          ${row("FW", "three")}
+          ${row("MF", "three")}
+          ${row("DF", "")}
+          ${row("GK", "goalkeeper")}
+        </div>
+        <p class="hint">未編成の枠から選手をスカウト。ガチャ対象の枠は浮き上がって表示されます。</p>
+        ${renderDrawResults()}
+        ${renderSelectedRosterDetails()}
+      `;
     }
 
     function renderSquadPanel() {
