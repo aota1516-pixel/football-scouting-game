@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#08131c" />
-  <title>架空サッカー スカウト・マネージャー</title>
+  <title>ワールドトーナメント | サッカースカウト</title>
   <style>
     :root {
       color-scheme: dark;
@@ -277,6 +277,7 @@
       border: 2px solid #6c9290;
       border-radius: 12px;
       background: #19333a;
+      object-fit: cover;
       filter: drop-shadow(0 5px 8px #0007);
     }
     .player-portrait.compact {
@@ -390,9 +391,9 @@
 <body>
   <main class="container">
     <header>
-      <p class="eyebrow">Fantasy football · scouting challenge</p>
-      <h1>架空サッカー スカウト・マネージャー</h1>
-      <p class="intro">候補選手を見極めて、4-3-3のチームを編成。架空の舞台でトーナメント優勝を目指そう。</p>
+      <p class="eyebrow">WORLD TOURNAMENT · SCOUTING CHALLENGE</p>
+      <h1>ワールドトーナメント</h1>
+      <p class="intro">選手をスカウトして4-3-3のチームを編成し、ワールドトーナメント制覇を目指そう。</p>
     </header>
     <section class="status-bar" id="statusBar" aria-label="チーム状況"></section>
     <div id="app"></div>
@@ -490,167 +491,9 @@
     });
 
     function renderPlayerPortrait(player, compact = false) {
-      const variant = player.portraitIndex;
-      const skinTones = ["#f4c8a9", "#e9b995", "#d9a17f", "#f1c4a0", "#ce9876", "#e6b18c", "#f0c9aa", "#b98162"];
-      const hairColors = ["#10151d", "#19191c", "#29201e", "#38271f", "#1c2530", "#483126", "#25242a", "#302521", "#15191d"];
-      const eyeColors = ["#27201d", "#35251f", "#493226", "#2c3032", "#583827", "#3c2923"];
-      const hairstyles = [
-        ["M29 58 Q20 39 29 23 L22 14 L42 21 L45 7 L61 19 L75 7 L77 21 L99 14 L86 34 Q92 47 83 62 L75 49 Q66 41 58 42 Q47 48 39 41 Z", "M29 46 Q31 18 58 17 Q82 17 89 43 L74 37 L63 47 L52 34 L41 45 Z"],
-        ["M28 59 Q21 39 31 22 Q44 7 67 13 Q91 18 89 43 L82 60 L75 47 Q68 40 58 41 Q43 43 35 59 Z", "M31 40 Q39 15 65 19 Q80 20 89 39 Q75 34 65 30 Q53 41 37 44 Z"],
-        ["M27 59 Q20 34 34 17 Q49 4 71 13 Q91 23 84 57 L78 75 L72 48 Q65 39 57 41 Q45 44 37 60 Z", "M29 39 Q31 13 59 14 Q83 14 88 39 L73 34 L61 43 L51 31 L39 41 Z"],
-        ["M27 56 Q19 34 33 16 Q49 3 72 12 Q94 21 87 57 L86 84 L75 72 L72 48 Q65 39 56 41 Q43 44 36 59 Z", "M29 40 Q34 13 61 15 Q82 15 88 39 L73 33 L62 44 L52 31 L39 42 Z"],
-        ["M27 57 Q19 35 34 17 Q49 4 72 13 Q91 22 88 48 L81 58 L75 44 Q63 36 53 40 Q39 43 33 60 Z", "M28 42 Q34 18 57 17 Q77 16 89 34 L78 31 L67 37 L56 28 L47 39 L37 36 Z"],
-        ["M27 61 Q20 39 32 19 Q45 2 69 11 Q93 20 90 44 L83 68 L78 47 Q65 38 55 42 Q43 45 36 63 Z", "M29 38 Q41 9 67 15 Q82 18 90 38 L76 32 L66 42 L54 30 L43 42 Z"],
-        ["M28 59 Q18 37 30 20 Q46 2 72 12 Q96 23 86 55 L81 76 L75 48 Q64 39 54 42 Q42 45 35 61 Z", "M28 39 Q35 14 58 15 Q81 15 90 37 L78 34 L67 29 L57 42 L48 31 L37 43 Z"],
-        ["M27 58 Q20 37 33 17 Q48 4 70 11 Q94 18 89 44 L79 61 L75 45 Q63 37 55 42 Q42 44 34 61 Z", "M29 41 Q33 12 61 15 Q83 16 89 40 L75 36 L64 44 L54 32 L42 43 Z"],
-        ["M25 58 Q19 37 31 17 Q48 0 74 13 Q97 26 86 57 L79 72 L76 47 Q64 38 54 42 Q41 45 34 63 Z", "M28 40 Q35 10 64 14 Q82 17 90 38 L76 35 L65 43 L54 30 L43 42 Z"],
-        ["M27 57 Q19 36 34 17 Q51 3 73 14 Q92 24 86 51 L81 62 L76 43 Q63 37 53 42 Q40 46 34 61 Z", "M29 41 Q38 16 63 17 Q81 18 89 39 L76 32 L68 39 L58 29 L48 40 L37 37 Z"],
-        ["M26 61 Q18 39 31 18 Q43 4 67 10 Q93 18 91 45 L85 66 L77 47 Q65 38 54 43 Q42 46 35 64 Z", "M29 39 Q34 11 61 13 Q82 14 90 38 L76 34 L66 42 L56 29 L45 42 L37 36 Z"],
-        ["M25 58 Q19 34 35 15 Q51 2 73 12 Q95 22 88 51 L80 64 L76 44 Q63 36 52 41 Q40 44 33 61 Z", "M28 40 Q32 17 52 15 L59 32 L67 15 Q83 17 90 39 L76 35 L66 43 L55 31 L45 42 L36 37 Z"],
-        ["M25 60 Q18 39 29 20 Q40 4 60 8 Q83 6 94 27 L89 54 L80 65 L76 45 Q65 39 54 42 Q41 45 34 64 Z", "M27 40 Q31 15 56 13 Q78 12 92 34 L77 32 L67 43 L57 30 L44 43 L35 38 Z"],
-        ["M26 60 Q17 38 29 18 Q43 0 69 9 Q92 17 92 43 L84 67 L77 45 Q66 39 55 42 Q42 46 34 64 Z", "M28 41 Q34 12 60 14 Q83 15 91 39 L77 34 L68 44 L57 31 L46 43 L36 38 Z"],
-        ["M24 59 Q18 38 32 17 Q49 1 74 12 Q96 22 87 56 L80 70 L76 46 Q63 37 53 42 Q40 46 33 64 Z", "M27 39 Q35 12 62 14 Q82 16 91 37 L77 34 L66 42 L55 29 L43 42 L34 36 Z"],
-        ["M25 58 Q17 38 30 18 Q43 2 65 8 Q89 11 95 35 L87 60 L79 73 L75 45 Q63 38 52 42 Q39 47 33 64 Z", "M28 41 Q32 14 57 13 Q78 12 92 33 L78 32 L66 41 L56 29 L45 42 L35 38 Z"]
-      ];
-      const faceShapes = [
-        "M60 27 Q76 28 81 42 Q83 55 78 70 Q72 86 60 91 Q48 86 42 70 Q37 55 39 42 Q44 28 60 27 Z",
-        "M60 28 Q80 29 82 44 Q83 59 76 74 Q69 88 60 90 Q51 88 44 74 Q37 59 38 44 Q40 29 60 28 Z",
-        "M60 27 Q75 29 79 42 Q82 57 77 72 Q71 85 60 92 Q49 85 43 72 Q38 57 41 42 Q45 29 60 27 Z",
-        "M60 28 Q78 28 82 43 Q84 55 78 70 Q72 84 60 89 Q48 84 42 70 Q36 55 38 43 Q42 28 60 28 Z",
-        "M60 27 Q77 28 80 43 Q82 56 77 69 Q73 83 60 91 Q47 83 43 69 Q38 56 40 43 Q43 28 60 27 Z",
-        "M60 29 Q78 30 81 45 Q82 58 75 73 Q68 87 60 90 Q52 87 45 73 Q38 58 39 45 Q42 30 60 29 Z",
-        "M60 27 Q76 28 80 43 Q83 54 79 66 Q74 83 60 92 Q46 83 41 66 Q37 54 40 43 Q44 28 60 27 Z",
-        "M60 28 Q80 29 83 44 Q85 58 76 74 Q68 89 60 90 Q52 89 44 74 Q35 58 37 44 Q40 29 60 28 Z",
-        "M60 26 Q75 28 79 42 Q83 56 78 71 Q72 87 60 93 Q48 87 42 71 Q37 56 41 42 Q45 28 60 26 Z",
-        "M60 29 Q77 30 80 44 Q82 57 77 70 Q72 85 60 90 Q48 85 43 70 Q38 57 40 44 Q43 30 60 29 Z",
-        "M60 27 Q79 28 82 44 Q83 58 75 72 Q68 86 60 91 Q52 86 45 72 Q37 58 38 44 Q41 28 60 27 Z",
-        "M60 28 Q74 28 79 41 Q84 55 79 70 Q74 84 60 92 Q46 84 41 70 Q36 55 41 41 Q46 28 60 28 Z",
-        "M60 28 Q78 28 81 43 Q83 57 77 73 Q71 87 60 90 Q49 87 43 73 Q37 57 39 43 Q42 28 60 28 Z",
-        "M60 27 Q77 29 81 43 Q84 56 77 70 Q70 85 60 92 Q50 85 43 70 Q36 56 39 43 Q43 29 60 27 Z",
-        "M60 29 Q78 29 82 45 Q84 57 76 72 Q68 86 60 90 Q52 86 44 72 Q36 57 38 45 Q42 29 60 29 Z",
-        "M60 26 Q75 28 80 42 Q84 56 77 73 Q70 89 60 93 Q50 89 43 73 Q36 56 40 42 Q45 28 60 26 Z"
-      ];
-      const eyeProfiles = [
-        { shape: "M34 55 Q43 49 54 54 Q49 62 37 60 Z", crease: "M34 52 Q44 47 54 51", irisY: 56, irisWidth: 3.4, irisHeight: 4.7 },
-        { shape: "M34 56 Q43 51 54 55 Q48 61 37 60 Z", crease: "M34 53 Q44 49 54 53", irisY: 57, irisWidth: 3.1, irisHeight: 4.1 },
-        { shape: "M35 55 Q44 50 53 54 Q48 61 37 59 Z", crease: "M35 52 Q44 48 53 51", irisY: 56, irisWidth: 3.7, irisHeight: 4.4 },
-        { shape: "M34 55 Q43 52 54 55 Q47 60 36 59 Z", crease: "M34 53 Q43 50 54 53", irisY: 56, irisWidth: 3.2, irisHeight: 3.7 },
-        { shape: "M35 56 Q44 49 53 55 Q47 63 37 60 Z", crease: "M35 53 Q44 47 53 52", irisY: 57, irisWidth: 3.5, irisHeight: 4.8 },
-        { shape: "M34 55 Q43 48 54 54 Q48 61 37 59 Z", crease: "M34 51 Q44 46 54 50", irisY: 56, irisWidth: 3.6, irisHeight: 4.4 },
-        { shape: "M34 55 Q42 51 54 55 Q48 60 37 59 Z", crease: "M34 53 Q43 49 54 52", irisY: 56, irisWidth: 3.1, irisHeight: 3.8 },
-        { shape: "M34 55 Q44 47 54 53 Q49 63 37 60 Z", crease: "M34 51 Q44 45 54 50", irisY: 56, irisWidth: 3.8, irisHeight: 4.8 },
-        { shape: "M34 56 Q44 50 54 55 Q48 61 37 60 Z", crease: "M34 53 Q44 48 54 52", irisY: 57, irisWidth: 3.3, irisHeight: 4.1 },
-        { shape: "M34 55 Q43 50 54 54 Q48 62 37 60 Z", crease: "M34 52 Q43 47 54 51", irisY: 56, irisWidth: 3.5, irisHeight: 4.6 }
-      ];
-      const browShapes = [
-        "M33 49 Q43 45 54 49",
-        "M34 49 Q44 47 54 48",
-        "M33 48 Q43 44 54 48",
-        "M34 48 Q44 45 54 50",
-        "M33 50 Q44 46 54 49",
-        "M34 49 Q43 45 54 47",
-        "M33 50 Q44 47 54 49",
-        "M34 48 Q43 43 54 47",
-        "M33 49 Q43 48 54 50",
-        "M34 50 Q44 45 54 48",
-        "M33 48 Q44 46 54 49",
-        "M34 49 Q43 43 54 46",
-        "M34 50 Q43 47 54 49",
-        "M33 49 Q44 44 54 48",
-        "M34 48 Q44 47 54 49",
-        "M33 48 Q43 47 54 51"
-      ];
-      const noseShapes = [
-        "M60 59 Q59 65 57 68 Q59 71 63 69",
-        "M60 60 L58 68 Q60 70 62 69",
-        "M60 59 Q61 65 63 68",
-        "M60 60 L60 68 Q62 70 64 69",
-        "M60 59 Q58 66 57 68 Q59 70 62 69",
-        "M60 60 Q60 65 58 68",
-        "M60 59 Q59 65 56 68 Q59 71 63 69",
-        "M60 60 Q61 66 64 68",
-        "M60 59 L58 67 Q60 71 64 69",
-        "M60 60 Q59 64 57 68 Q59 70 62 69"
-      ];
-      const expressions = [
-        "M53 77 Q60 81 67 77",
-        "M53 76 Q60 79 67 76",
-        "M53 77 Q60 84 67 77",
-        "M53 78 Q60 76 67 78",
-        "M54 77 Q60 80 66 77",
-        "M52 77 Q60 82 68 77",
-        "M53 78 Q60 82 67 78",
-        "M53 77 Q60 79 67 77",
-        "M54 77 Q60 83 66 77",
-        "M53 77 Q60 78 67 77"
-      ];
-      const faceIndex = variant % faceShapes.length;
-      const hairIndex = variant % hairstyles.length;
-      const eyesIndex = variant % eyeProfiles.length;
-      const expressionIndex = variant % expressions.length;
-      const [backHair, fringe] = hairstyles[hairIndex];
-      const eyeProfile = eyeProfiles[eyesIndex];
-      const skin = skinTones[(variant * 3 + Math.floor(variant / 5)) % skinTones.length];
-      const hair = hairColors[(variant * 5 + Math.floor(variant / 2)) % hairColors.length];
-      const eye = eyeColors[(variant * 7 + 1) % eyeColors.length];
-      const jersey = player.pos === "GK"
-        ? variant % 2 ? "#e77b43" : "#26886f"
-        : "#245b9c";
-      const trim = player.pos === "GK" ? "#d9f2cf" : "#d7edff";
-      const portraitId = `portrait-${player.id}`;
-      const hairAccessory = variant % 5 === 0
-        ? `<path d="M32 37 Q57 27 84 37" fill="none" stroke="${trim}" stroke-width="2.5" opacity=".8"></path>`
-        : variant % 11 === 0
-          ? `<path d="M75 31 L81 37" stroke="${trim}" stroke-width="3" stroke-linecap="round"></path>`
-          : "";
-      const jerseyPattern = variant % 3 === 0
-        ? `<path d="M27 116 L43 99 M36 128 L56 105 M79 100 L96 117" stroke="${trim}" stroke-width="3" opacity=".48"></path>`
-        : variant % 3 === 1
-          ? `<path d="M24 119 Q60 108 96 119" fill="none" stroke="${trim}" stroke-width="3" opacity=".55"></path>`
-          : `<path d="M34 108 L44 132 M86 108 L76 132" stroke="${trim}" stroke-width="4" opacity=".45"></path>`;
-      const eyeMarkup = `
-        <path d="${eyeProfile.shape}" fill="#fffaf4" stroke="#382a26" stroke-width="1.25" stroke-linejoin="round"></path>
-        <ellipse cx="44" cy="${eyeProfile.irisY}" rx="${eyeProfile.irisWidth}" ry="${eyeProfile.irisHeight}" fill="${eye}"></ellipse>
-        <ellipse cx="44" cy="${eyeProfile.irisY + 1}" rx="${eyeProfile.irisWidth * .52}" ry="${eyeProfile.irisHeight * .72}" fill="#211d1b"></ellipse>
-        <circle cx="45" cy="${eyeProfile.irisY - 1.5}" r="1.3" fill="#fff"></circle>
-        <path d="${eyeProfile.crease}" fill="none" stroke="${hair}" stroke-width="1.6" stroke-linecap="round"></path>
-      `;
-      const browShape = browShapes[variant % browShapes.length];
-      const faceMark = variant % 9 === 0
-        ? `<circle cx="79" cy="70" r="1.4" fill="#79594e" opacity=".8"></circle>`
-        : "";
-      return `
-        <svg class="player-portrait${compact ? " compact" : ""}" viewBox="0 0 120 132" role="img" data-face="${faceIndex}" data-eyes="${eyesIndex}" data-hair="${hairIndex}" data-expression="${expressionIndex}" aria-label="${player.name}のアニメ風ポートレート">
-          <defs>
-            <linearGradient id="${portraitId}-bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#526b78"></stop><stop offset=".55" stop-color="#344b5a"></stop><stop offset="1" stop-color="#1b2e3b"></stop></linearGradient>
-            <linearGradient id="${portraitId}-shirt" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${jersey}"></stop><stop offset=".62" stop-color="${jersey}"></stop><stop offset="1" stop-color="#102941"></stop></linearGradient>
-            <radialGradient id="${portraitId}-face" cx=".35" cy=".22"><stop stop-color="#ffe2c8"></stop><stop offset=".62" stop-color="${skin}"></stop><stop offset="1" stop-color="${skin}"></stop></radialGradient>
-          </defs>
-          <rect width="120" height="132" fill="url(#${portraitId}-bg)"></rect>
-          <path d="M0 104 Q32 84 62 100 T120 90 V132 H0 Z" fill="#112333" opacity=".4"></path>
-          <path d="M7 25 L42 7 M82 5 L113 23 M4 79 L25 67 M97 72 L119 56" fill="none" stroke="#d7e8ee" stroke-width="1" opacity=".18"></path>
-          <path d="M10 132 Q12 102 36 91 L47 88 L60 98 L74 88 L85 92 Q108 103 110 132 Z" fill="url(#${portraitId}-shirt)" stroke="#101c29" stroke-width="2" stroke-linejoin="round"></path>
-          ${jerseyPattern}
-          <path d="M23 110 L42 100 M31 123 L48 103 M97 109 L78 100" fill="none" stroke="#a9d8fa" stroke-width="2.1" opacity=".7"></path>
-          <path d="M45 94 L52 104 L60 100 L68 104 L75 94" fill="#edf6ff" stroke="#122a42" stroke-width="1.6" stroke-linejoin="round"></path>
-          <path d="M56 105 L60 102 L64 105 L63 116 Q60 119 57 116 Z" fill="#f7fbff"></path>
-          <path d="${backHair}" fill="${hair}" stroke="#11151b" stroke-width="2.3" stroke-linejoin="round"></path>
-          <path d="M38 61 Q31 58 34 69 Q36 76 43 75 M82 61 Q89 58 86 69 Q84 76 77 75" fill="${skin}" stroke="#754c3b" stroke-width="1.4"></path>
-          <path d="${faceShapes[faceIndex]}" fill="url(#${portraitId}-face)" stroke="#694838" stroke-width="1.6" stroke-linejoin="round"></path>
-          <path d="M43 69 Q45 83 60 88 Q73 83 77 69 Q72 85 60 91 Q47 86 43 69 Z" fill="#b46f58" opacity=".2"></path>
-          <path d="${fringe}" fill="${hair}" stroke="#11151b" stroke-width="2.1" stroke-linejoin="round"></path>
-          <path d="M38 35 Q47 25 61 24 M67 25 Q79 28 84 38 M34 46 Q36 38 41 34" fill="none" stroke="#b6a08d" stroke-width="1.5" opacity=".44" stroke-linecap="round"></path>
-          <g>${eyeMarkup}</g>
-          <g transform="translate(120 0) scale(-1 1)">${eyeMarkup}</g>
-          <path d="${browShape}" fill="none" stroke="${hair}" stroke-width="${variant % 4 === 0 ? 3.5 : 2.7}" stroke-linecap="round"></path>
-          <path d="${browShape}" transform="translate(120 0) scale(-1 1)" fill="none" stroke="${hair}" stroke-width="${variant % 4 === 0 ? 3.5 : 2.7}" stroke-linecap="round"></path>
-          <path d="${noseShapes[variant % noseShapes.length]}" fill="none" stroke="#9c6654" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
-          <path d="${expressions[expressionIndex]}" fill="none" stroke="#7f423b" stroke-width="2.8" stroke-linecap="round"></path>
-          <path d="M40 71 Q44 73 48 71 M72 71 Q76 73 80 71" fill="none" stroke="#d57d73" stroke-width="2.2" opacity=".46"></path>
-          ${faceMark}
-          ${hairAccessory}
-        </svg>
-      `;
+      const portraitIndex = ((player.portraitIndex % 16) + 16) % 16 + 1;
+      const portraitFile = String(portraitIndex).padStart(2, "0");
+      return `<img class="player-portrait${compact ? " compact" : ""}" src="assets/player-portraits/player-${portraitFile}.png" alt="${player.name}のポートレート" draggable="false">`;
     }
 
     let state = {};
@@ -751,7 +594,7 @@
         lastMatch: null
       };
       document.getElementById("log").replaceChildren();
-      addLog("4-3-3の架空チームづくりを開始。各枠のガチャは引き直し1回まで！");
+      addLog("4-3-3チームの編成を開始。各枠のガチャは引き直し1回まで！");
       render();
     }
 
@@ -799,7 +642,7 @@
       state.stageIndex = 0;
       state.gsPoints = 0;
       state.gsGoalDiff = 0;
-      addLog("11人が決定！4-3-3で架空大会に挑みます！");
+      addLog("11人が決定！4-3-3でワールドトーナメントに挑みます！");
       render();
     }
 
@@ -880,7 +723,7 @@
         if (state.stageIndex === TOURNAMENT_STAGES.length - 1) {
           state.phase = "result";
           state.wonAll = true;
-          addLog("おめでとうございます！架空大会優勝！");
+          addLog("おめでとうございます！ワールドトーナメント優勝！");
         } else {
           state.stageIndex++;
           addLog("勝利！次のラウンドへ進出！");
@@ -1010,7 +853,7 @@
       return `
         <div class="match-summary">
           <div class="meta">${match.stage} · 対戦相手：${match.opponent}</div>
-          <div class="match-score"><span class="${match.won ? "won" : match.drawn ? "" : "lost"}">架空チーム ${match.myGoals} - ${match.oppGoals} ${match.opponent}</span>${match.penalty ? `<small>（${match.penalty}）</small>` : ""}</div>
+          <div class="match-score"><span class="${match.won ? "won" : match.drawn ? "" : "lost"}">スカウトチーム ${match.myGoals} - ${match.oppGoals} ${match.opponent}</span>${match.penalty ? `<small>（${match.penalty}）</small>` : ""}</div>
           <div class="result-label ${match.won ? "" : match.drawn ? "" : "lost"}">${match.won ? "勝利" : match.drawn ? "引き分け" : "敗北"}</div>
           <div class="meta">得点者：${match.scorers.length ? match.scorers.join("、") : "なし"} ／ 相手：${match.opponentScorers.length ? match.opponentScorers.join("、") : "なし"}</div>
         </div>
@@ -1019,7 +862,7 @@
 
     function renderHistory() {
       if (!state.history.length) return "";
-      return `<section class="panel"><div class="section-heading"><h2>大会スコア</h2><span class="meta">${state.history.length}試合</span></div><ul class="history-list">${state.history.map(match => `
+      return `<section class="panel"><div class="section-heading"><h2>ワールドトーナメント スコア</h2><span class="meta">${state.history.length}試合</span></div><ul class="history-list">${state.history.map(match => `
         <li class="history-item"><strong>${match.stage}</strong> · ${match.myGoals} - ${match.oppGoals}${match.penalty ? ` (${match.penalty})` : ""} · 得点者：${match.scorers.join("、") || "なし"}</li>
       `).join("")}</ul></section>`;
     }
@@ -1058,9 +901,9 @@
       } else {
         app.innerHTML = `
           <section class="panel">
-            <div class="eyebrow">Tournament result</div>
-            <h2>${state.wonAll ? "🏆 架空大会優勝！" : `敗退：${state.defeatedStage}`}</h2>
-            <p>${state.wonAll ? "架空の11人で大会の頂点に立ちました！" : "大会終了。スカウトからもう一度挑戦できます。"}</p>
+            <div class="eyebrow">WORLD TOURNAMENT · RESULT</div>
+            <h2>${state.wonAll ? "🏆 ワールドトーナメント優勝！" : `敗退：${state.defeatedStage}`}</h2>
+            <p>${state.wonAll ? "スカウトした11人でワールドトーナメントの頂点に立ちました！" : "ワールドトーナメント終了。スカウトからもう一度挑戦できます。"}</p>
             ${renderMatchSummary(state.lastMatch)}
             <button class="btn-danger" onclick="resetGame()">新しいチームで再挑戦</button>
           </section>
