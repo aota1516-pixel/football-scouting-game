@@ -837,7 +837,7 @@
             state.defeatedStage = "グループステージ敗退";
           }
         }
-      } else if (won) {
+      } else if (outcome.won) {
         if (state.stageIndex === TOURNAMENT_STAGES.length - 1) {
           state.phase = "result";
           state.wonAll = true;
